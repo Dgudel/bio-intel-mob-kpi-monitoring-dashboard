@@ -77,6 +77,7 @@ main{padding:20px 24px 60px;max-width:1500px;margin:0 auto}
 .spark{height:54px}
 .cardfoot{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text-secondary);gap:8px}
 .delta{font-weight:600;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:4px 10px}.chip{font-weight:600;white-space:nowrap;font-size:12px;display:inline-flex;align-items:center;gap:4px}.chip i{width:8px;height:8px;border-radius:50%;display:inline-block}.chip.good{color:var(--good-text)}.chip.bad{color:var(--critical-text)}.chip.neu{color:var(--text-secondary)}.chip.none{color:var(--text-muted);font-weight:400}
 .delta.good{color:var(--good-text)} .delta.bad{color:var(--critical-text)} .delta.neu{color:var(--text-secondary)}
 .pendingbox{border:1px dashed var(--border);border-radius:8px;height:54px;display:grid;place-items:center;font-size:12px;color:var(--text-muted);background:repeating-linear-gradient(135deg,transparent 0 6px,var(--surface-2) 6px 8px)}
 /* detail */
@@ -205,7 +206,7 @@ footer{color:var(--text-muted);font-size:12px;text-align:center;padding:20px}
       <span class="badge st-partial"><span class="dot"></span>Public series at pilot-municipality level</span>
       <span class="badge st-proxy"><span class="dot"></span>Proxy only (city / national / stations)</span>
       <span class="badge st-pending"><span class="dot"></span>Data pending - to be collected by pilot</span>
-      <span>Card line = headline series for the selected pilot site. Once data after the baseline exist, the card shows Δ vs baseline; until then it shows the 5-year pre-project trend.</span>
+      <span>All: one line per pilot site (Vilnius, Riga, Rome, Cascais), each indexed to its baseline = 100 and taken at the most local level available (pilot area &gt; city &gt; region &gt; country; hover a chip for the series). Chips show Δ vs baseline once project data exist, otherwise the 5-year pre-project trend; green/red = towards/away from the GA target, grey = no public data. Single pilot: headline series in real units.</span>
     </div>
     <div class="grid" id="cards"></div>
   </section>
@@ -402,6 +403,36 @@ function niceTicks(a,b,n){ const span=b-a||1; const raw=span/n; const mag=Math.p
 /* ---------------- overview ---------------- */
 const PILOT_ENT=new Set(['vrd','pieriga','romering','cascais']);
 function headline(k){ const ok=c=>visibleSeries(c).some(s=>s.city!=='EU'); const loc=c=>state.city!=='all'&&visibleSeries(c).some(s=>PILOT_ENT.has(s.entity)); const hl=k.charts.filter(c=>c.headline); return hl.find(c=>c&&loc(c)) || hl.concat(k.charts).find(c=>c&&ok(c)) || k.charts.find(c=>c.headline) || k.charts[0]; }
+/* "All" mode card: one indexed line per pilot site (baseline = 100) + per-site trend chips */
+const SITES=[['Vilnius','VLN','vrd'],['Riga','RIX','riga'],['Rome','ROM','rome'],['Cascais','CAS','cascais']];
+const LEVEL_RANK={vrd:0,pieriga:0,romering:0,cascais:0,vcity:1,riga:1,rome:1,lt01:2,lazio:2,grlisboa:2,lt:3,lv:3,it:3,pt:3};
+function bestSeries(k, city){
+  const order=k.charts.filter(c=>c.headline).concat(k.charts.filter(c=>!c.headline));
+  let best=null;
+  order.forEach(c=>{ if(c.kind==='stations') return; c.series.forEach(s=>{
+    if(s.city!==city || s.data.length<2 || !baselineOf(s)) return;
+    const r=LEVEL_RANK[s.entity]??4;
+    if(!best || r<best.r) best={s,c,r};
+  }); });
+  return best;
+}
+function allSites(k, sp, ft){
+  const picks=SITES.map(([city,code,col])=>({city,code,col,b:bestSeries(k,city)}));
+  const lines=picks.filter(p=>p.b).map(p=>{ const b=baselineOf(p.b.s);
+    return {...p.b.s, entity:p.col, label:p.city+' · '+p.b.s.label, data:p.b.s.data.map(([t,v])=>[t, v/b.v*100])}; });
+  if(!lines.length){ sp.innerHTML='<div class="pendingbox">No series for this KPI</div>'; ft.innerHTML=''; return; }
+  lineChart(sp, {series:lines, kind:null, direction:null}, lines, {spark:true, w:300, h:54, m:{l:2,r:6,t:4,b:4}});
+  const chips=picks.map(p=>{
+    if(!p.b) return `<span class="chip none" title="${p.city}: no public series for this KPI"><i style="background:var(--e-${p.col})"></i>${p.code} –</span>`;
+    const s=p.b.s, dir=p.b.c.direction, d0=deltaInfo(s,dir), post=d0&&d0.b.t!==d0.l.t, tr=post?null:trendInfo(s,dir);
+    const lvl=ENT[s.entity]?.short||s.entity, tip=`${p.city}: ${s.label} (${lvl}) - ${p.b.c.title}`;
+    if(post) return `<span class="chip ${d0.cls}" title="${esc(tip)} · latest ${d0.l.t} vs baseline ${d0.b.t}"><i style="background:var(--e-${p.col})"></i>${p.code} ${d0.arrow}${Math.abs(d0.pct).toFixed(1)} %</span>`;
+    if(tr) return `<span class="chip ${tr.cls}" title="${esc(tip)} · pre-project trend ${tr.from}-${tr.to}"><i style="background:var(--e-${p.col})"></i>${p.code} ${tr.arrow}${Math.abs(tr.pct).toFixed(1)} %</span>`;
+    return `<span class="chip neu" title="${esc(tip)}"><i style="background:var(--e-${p.col})"></i>${p.code} ·</span>`;
+  }).join('');
+  ft.style.flexDirection='column'; ft.style.alignItems='stretch';
+  ft.innerHTML=`<span style="color:var(--text-muted);font-size:11px">Index, baseline = 100 · best available level per pilot</span><span class="chips">${chips}</span>`;
+}
 function renderOverview(){
   const c={partial:0,proxy:0,pending:0}; DATA.kpis.forEach(k=>c[k.status]++);
   const nser = DATA.kpis.reduce((a,k)=>a+k.charts.reduce((b,ch)=>b+ch.series.length,0),0);
@@ -419,6 +450,7 @@ function renderOverview(){
     cards.appendChild(b);
     const ch=headline(k), sp=b.querySelector('.spark'), ft=b.querySelector('.cardfoot');
     if (!ch || k.status==='pending' && k.id!==8){ sp.outerHTML='<div class="pendingbox">No public time series · baseline to be collected by the pilot</div>'; ft.innerHTML=`<span>${esc(k.primary_data.split(';')[0])}</span>`; return; }
+    if (state.city==='all' && k.status!=='pending'){ allSites(k, sp, ft); return; }
     let vs=visibleSeries(ch).filter(s=>s.city!=='EU');
     if (!vs.length){ sp.innerHTML='<div class="pendingbox">No series for this pilot site</div>'; ft.innerHTML=''; return; }
     const pick = vs.find(s=>s.entity==='vrd') || vs.find(s=>/traffic/.test(s.label)) || vs.find(s=>s.city===state.city || state.city==='all') || vs[0];
