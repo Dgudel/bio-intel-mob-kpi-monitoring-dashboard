@@ -1,0 +1,42 @@
+area,ano,dim_3,dim_3_t,dim_4,dim_4_t,valor,varcd,geocod
+Cascais,2007,T,Total de acidentes,T,,528.0,0002131,1711105
+Cascais,2008,T,Total de acidentes,T,,559.0,0002131,1711105
+Cascais,2009,T,Total de acidentes,T,,550.0,0002131,1711105
+Cascais,2010,T,Total de acidentes,T,,602.0,0002131,1711105
+Cascais,2011,T,Total de acidentes,T,,575.0,0002131,1711105
+Cascais,2012,T,Total de acidentes,T,,543.0,0002131,1711105
+Cascais,2013,T,Total de acidentes,T,,547.0,0002131,1711105
+Cascais,2014,T,Total de acidentes,T,Total,581.0,0008639,1701105
+Cascais,2015,T,Total de acidentes,T,Total,605.0,0008639,1701105
+Cascais,2016,T,Total de acidentes,T,Total,593.0,0008639,1701105
+Cascais,2017,T,Total de acidentes,T,Total,647.0,0008639,1701105
+Cascais,2018,T,Total de acidentes,T,Total,639.0,0008639,1701105
+Cascais,2019,T,Total de acidentes,T,Total,637.0,0008639,1701105
+Cascais,2020,T,Total de acidentes,T,Total,491.0,0008639,1701105
+Cascais,2021,T,Total de acidentes,T,Total,581.0,0012774,1A01105
+Cascais,2022,T,Total de acidentes,T,Total,616.0,0012774,1A01105
+Cascais,2023,T,Total de acidentes,T,Total,642.0,0012774,1A01105
+Cascais,2024,T,Total de acidentes,T,Total,627.0,0012774,1A01105
+Grande Lisboa,2007,T,Total de acidentes,T,,6084.0,0002131,171
+Grande Lisboa,2008,T,Total de acidentes,T,,5903.0,0002131,171
+Grande Lisboa,2009,T,Total de acidentes,T,,6407.0,0002131,171
+Grande Lisboa,2010,T,Total de acidentes,T,,6621.0,0002131,171
+Grande Lisboa,2011,T,Total de acidentes,T,,6281.0,0002131,171
+Grande Lisboa,2012,T,Total de acidentes,T,,5996.0,0002131,171
+Grande Lisboa,2013,T,Total de acidentes,T,,6193.0,0002131,171
+Grande Lisboa,2014,T,Total de acidentes,T,,6269.0,0002131,171
+Grande Lisboa,2021,T,Total de acidentes,T,Total,5639.0,0012774,1A0
+Grande Lisboa,2022,T,Total de acidentes,T,Total,6229.0,0012774,1A0
+Grande Lisboa,2023,T,Total de acidentes,T,Total,6547.0,0012774,1A0
+Grande Lisboa,2024,T,Total de acidentes,T,Total,6862.0,0012774,1A0
+Portugal,2014,T,Total de acidentes,T,Total,34072.0,0008639,PT
+Portugal,2015,T,Total de acidentes,T,Total,35585.0,0008639,PT
+Portugal,2016,T,Total de acidentes,T,Total,36297.0,0008639,PT
+Portugal,2017,T,Total de acidentes,T,Total,38630.0,0008639,PT
+Portugal,2018,T,Total de acidentes,T,Total,35802.0,0008639,PT
+Portugal,2019,T,Total de acidentes,T,Total,37256.0,0008639,PT
+Portugal,2020,T,Total de acidentes,T,Total,27725.0,0008639,PT
+Portugal,2021,T,Total de acidentes,T,Total,30691.0,0012774,PT
+Portugal,2022,T,Total de acidentes,T,Total,34276.0,0012774,PT
+Portugal,2023,T,Total de acidentes,T,Total,36595.0,0012774,PT
+Portugal,2024,T,Total de acidentes,T,Total,38037.0,0012774,PT
