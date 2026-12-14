@@ -14,6 +14,11 @@ Safety rules (so a broken portal never breaks the dashboard):
 Sources: Eurostat API, Statistics Lithuania SDMX (osp-rs.stat.gov.lt), Official
 Statistics Portal of Latvia PxWeb (data.stat.gov.lv), EEA Air Quality Download
 Service, Rigas satiksme e-ticket validations on data.gov.lv (new months only).
+Rome pilot (added 2026-12): Eurostat (Italy, Lazio NUTS 2 ITI4, Urban Audit IT001C), EEA stations in Rome,
+ISTAT SDMX (esploradati.istat.it: Rome urban-environment indicators, road accidents and vehicle fleet
+for the 121 municipalities of the Metropolitan City of Rome), ARPA Lazio municipal air-quality
+standards (dati.lazio.it) and a weekly snapshot of the Roma Servizi per la Mobilita GTFS timetable.
+Optional env CITIES=Roma,Ryga limits Eurostat/EEA jobs to those folders.
 """
 import io, os, re, sys, time, zipfile, json
 import xml.etree.ElementTree as ET
@@ -122,28 +127,33 @@ def eurostat(code, **filters):
         if t.notna().all(): df['time'] = t.astype(int)
     return df
 
-NAT = {'Vilnius': ['LT'], 'Ryga': ['LV'], 'ES_palyginimas': ['EU27_2020']}
-UA = {'Vilnius': ['LT001C', 'LT001L'], 'Ryga': ['LV001C', 'LV001L']}
+NAT = {'Vilnius': ['LT'], 'Ryga': ['LV'], 'Roma': ['IT'], 'ES_palyginimas': ['EU27_2020']}
+UA = {'Vilnius': ['LT001C', 'LT001L'], 'Ryga': ['LV001C', 'LV001L'], 'Roma': ['IT001C', 'IT001L']}
+CITIES = [c for c in os.environ.get('CITIES', '').split(',') if c]
 GGE = {'unit': 'MIO_T', 'airpol': 'GHG', 'src_crf': ['CRF1A3', 'CRF1A3B', 'CRF1A3B1', 'CRF1A3B2', 'TOTX4_MEMONIA']}
 # (dataset, filters, geo map, [(city, kpi)], file name)
 EUROSTAT_JOBS = [
-    ('tran_hv_psmod', {}, NAT, [('Vilnius', 1), ('Ryga', 1), ('ES_palyginimas', 1)], 'eurostat_tran_hv_psmod_modalinis_pasiskirstymas'),
-    ('road_eqs_carhab', {}, {'ES_palyginimas': ['EU27_2020']}, [('ES_palyginimas', 1)], 'eurostat_road_eqs_carhab_automobiliai_1000_gyv'),
-    ('tran_hv_frmod', {}, NAT, [('Vilnius', 6), ('Ryga', 6), ('ES_palyginimas', 6)], 'eurostat_tran_hv_frmod_kroviniu_modalinis'),
-    ('urb_ctran', {}, {'Ryga': UA['Ryga']}, [('Ryga', 1)], 'eurostat_urb_ctran_miesto_transportas'),
-    ('urb_cenv', {}, UA, [('Vilnius', 13), ('Ryga', 13)], 'eurostat_urb_cenv_miesto_aplinka'),
-    ('env_air_gge', GGE, NAT, [('Vilnius', 2), ('Ryga', 2), ('ES_palyginimas', 2)], 'eurostat_env_air_gge_transporto_SESD'),
-    ('sdg_13_10', {}, {'Vilnius': ['LT'], 'Ryga': ['LV']}, [('Vilnius', 2), ('Ryga', 2)], 'eurostat_sdg_13_10_SESD_bendros'),
-    ('tran_sf_roadus', {}, NAT, [('Vilnius', 4), ('Ryga', 4), ('ES_palyginimas', 4)], 'eurostat_tran_sf_roadus_zuve_pagal_eismo_dalyvi'),
-    ('sdg_11_52', {}, NAT, [('Vilnius', 13), ('Ryga', 13), ('ES_palyginimas', 13)], 'eurostat_sdg_11_52_KD2_5_priesmirtines_mirtys'),
-    ('sdg_11_20', {}, NAT, [('Vilnius', 14), ('Ryga', 14), ('ES_palyginimas', 14)], 'eurostat_sdg_11_20_triuksmo_poveikis'),
-    ('hlth_cd_aro', {'icd10': ['J', 'I'], 'sex': 'T', 'age': 'TOTAL', 'resid': 'TOT_IN'}, {'Vilnius': ['LT'], 'Ryga': ['LV']},
-     [('Vilnius', 16), ('Ryga', 16)], 'eurostat_hlth_cd_aro_mirtingumas_kvepavimo_kraujotakos'),
+    ('tran_hv_psmod', {}, NAT, [('Vilnius', 1), ('Ryga', 1), ('Roma', 1), ('ES_palyginimas', 1)], 'eurostat_tran_hv_psmod_modalinis_pasiskirstymas'),
+    ('road_eqs_carhab', {}, {'ES_palyginimas': ['EU27_2020'], 'Roma': ['IT']}, [('ES_palyginimas', 1), ('Roma', 1)], 'eurostat_road_eqs_carhab_automobiliai_1000_gyv'),
+    ('tran_hv_frmod', {}, NAT, [('Vilnius', 6), ('Ryga', 6), ('Roma', 6), ('ES_palyginimas', 6)], 'eurostat_tran_hv_frmod_kroviniu_modalinis'),
+    ('urb_ctran', {}, {'Ryga': UA['Ryga'], 'Roma': UA['Roma']}, [('Ryga', 1), ('Roma', 1)], 'eurostat_urb_ctran_miesto_transportas'),
+    ('urb_cenv', {}, UA, [('Vilnius', 13), ('Ryga', 13), ('Roma', 13)], 'eurostat_urb_cenv_miesto_aplinka'),
+    ('env_air_gge', GGE, NAT, [('Vilnius', 2), ('Ryga', 2), ('Roma', 2), ('ES_palyginimas', 2)], 'eurostat_env_air_gge_transporto_SESD'),
+    ('sdg_13_10', {}, NAT, [('Vilnius', 2), ('Ryga', 2), ('Roma', 2)], 'eurostat_sdg_13_10_SESD_bendros'),
+    ('tran_sf_roadus', {}, NAT, [('Vilnius', 4), ('Ryga', 4), ('Roma', 4), ('ES_palyginimas', 4)], 'eurostat_tran_sf_roadus_zuve_pagal_eismo_dalyvi'),
+    ('sdg_11_52', {}, NAT, [('Vilnius', 13), ('Ryga', 13), ('Roma', 13), ('ES_palyginimas', 13)], 'eurostat_sdg_11_52_KD2_5_priesmirtines_mirtys'),
+    ('sdg_11_20', {}, NAT, [('Vilnius', 14), ('Ryga', 14), ('Roma', 14), ('ES_palyginimas', 14)], 'eurostat_sdg_11_20_triuksmo_poveikis'),
+    ('hlth_cd_aro', {'icd10': ['J', 'I'], 'sex': 'T', 'age': 'TOTAL', 'resid': 'TOT_IN'}, NAT,
+     [('Vilnius', 16), ('Ryga', 16), ('Roma', 16)], 'eurostat_hlth_cd_aro_mirtingumas_kvepavimo_kraujotakos'),
+    # Rome: regional (NUTS 2 Lazio = ITI4) series; Rome Metropolitan City = ITI43 has no vehicle/accident data at Eurostat
+    ('tran_r_vehst', {}, {'Roma': ['ITI4']}, [('Roma', 1)], 'eurostat_tran_r_vehst_automobiliai_regionas'),
+    ('tran_r_acci', {}, {'Roma': ['ITI4']}, [('Roma', 4)], 'eurostat_tran_r_acci_aukos_regionas'),
 ]
 
 def run_eurostat():
     for code, flt, geomap, targets, name in EUROSTAT_JOBS:
         for city, kpi in targets:
+            if CITIES and city not in CITIES: continue
             def one(code=code, flt=flt, geos=geomap[city], city=city, kpi=kpi, name=name):
                 dim = 'cities' if code.startswith('urb_') else 'geo'
                 store(eurostat(code, **{dim: geos}, **flt), city, kpi, name)
@@ -240,7 +250,9 @@ def run_lsp():
 # ---------------------------------------------------------------- EEA air quality (annual station means)
 EEA_API = 'https://eeadmz1-downloads-api-appservice.azurewebsites.net/'
 EEA_META = 'https://discomap.eea.europa.eu/App/AQViewer/download?fqn=Airquality_Dissem.b2g.measurements&f=csv'
-EEA_CITIES = {'Vilnius': ('LT', (24.95, 54.55, 25.55, 54.85)), 'Ryga': ('LV', (23.85, 56.85, 24.40, 57.10))}
+EEA_CITIES = {'Vilnius': ('LT', (24.95, 54.55, 25.55, 54.85)), 'Ryga': ('LV', (23.85, 56.85, 24.40, 57.10)),
+              'Roma': ('IT', (12.20, 41.70, 12.80, 42.05))}  # Roma = Rome municipality area (ARPA Lazio network)
+COUNTRY = {'LT': 'Lithuania', 'LV': 'Latvia', 'IT': 'Italy'}
 POLL_CODE = {8: 'NO2', 5: 'PM10', 6001: 'PM2.5'}
 EEA_START = '2018-01-01'
 
@@ -249,8 +261,9 @@ def run_eea():
     z = zipfile.ZipFile(io.BytesIO(r.content))
     meta = pd.read_csv(z.open(z.namelist()[0]), low_memory=False).sort_values('Year').drop_duplicates('Sampling Point Id', keep='last')
     for city, (ctry, (x0, y0, x1, y1)) in EEA_CITIES.items():
+        if CITIES and city not in CITIES: continue
         def one(city=city, ctry=ctry, box=(x0, y0, x1, y1)):
-            st = meta[meta['Country'].str.contains({'LT': 'Lithuania', 'LV': 'Latvia'}[ctry]) &
+            st = meta[meta['Country'].str.contains(COUNTRY[ctry]) &
                       meta['Longitude'].between(box[0], box[2]) & meta['Latitude'].between(box[1], box[3])]
             ids = set(st['Sampling Point Id'])
             frames = []
@@ -344,7 +357,142 @@ def run_rs():
     store(df, 'Ryga', 1, 'rigas_satiksme_etalonu_validacijos_marsrutas_menuo')
 
 
-STEPS = {'eurostat': run_eurostat, 'osp': run_osp, 'lsp': run_lsp, 'eea': run_eea, 'rs': run_rs}
+# ---------------------------------------------------------------- ISTAT (Italy) SDMX - Rome pilot
+ISTAT = 'https://esploradati.istat.it/SDMXWS/rest/data/IT1,{flow},1.0/{key}'
+ROMA = '058091'  # Roma Capitale; 058001-058122 = municipalities of the Metropolitan City of Rome (ITI43)
+CM_ROMA = [f'058{i:03d}' for i in range(1, 123)]
+ISTAT_PAUSE = 13  # ISTAT allows only a few requests per minute
+ISTAT_KEEP = ['REF_AREA', 'DATA_TYPE', 'RESULT', 'VEHICLE_TYPE', 'TIME_PERIOD', 'OBS_VALUE', 'OBS_STATUS']
+# (flow, key template, kpi, file name, areas)
+ISTAT_JOBS = [
+    ('609_1_DF_DCCV_URBANENV_12', 'A.{a}.', 1, 'istat_urbanenv12_parco_veicolare_roma', [ROMA]),
+    ('609_1_DF_DCCV_URBANENV_13', 'A.{a}.', 3, 'istat_urbanenv13_trasporto_pubblico_locale_roma', [ROMA]),
+    ('609_1_DF_DCCV_URBANENV_11', 'A.{a}.', 15, 'istat_urbanenv11_mobilita_sostenibile_roma', [ROMA]),
+    ('609_1_DF_DCCV_URBANENV_4', 'A.{a}.', 13, 'istat_urbanenv4_qualita_aria_roma', [ROMA]),
+    ('41_983_DF_DCIS_INCIDMORFER_COM_1', 'A.{a}..', 4, 'istat_incidenti_morti_feriti_comuni_cm_roma', CM_ROMA),
+    ('41_993_DCIS_VEICOLIPRA_COM_1', 'A.{a}..1+99', 1, 'istat_veicoli_pra_comuni_cm_roma', CM_ROMA),
+]
+
+def istat(flow, key, areas):
+    frames = []
+    for i in range(0, len(areas), 30):  # the API rejects very long URLs
+        r = get(ISTAT.format(flow=flow, key=key.format(a='+'.join(areas[i:i + 30]))), params={'startPeriod': '2005'},
+                headers={'Accept': 'application/vnd.sdmx.data+csv;version=1.0.0'})
+        if r.status_code == 404:  # "NoRecordsFound" for this chunk
+            continue
+        if r.status_code != 200:
+            raise RuntimeError(f'ISTAT {flow} HTTP {r.status_code}')
+        frames.append(pd.read_csv(io.StringIO(r.content.decode('utf-8-sig')), dtype=str))
+        time.sleep(ISTAT_PAUSE)
+    if not frames: return None
+    d = pd.concat(frames, ignore_index=True)
+    d = d[[c for c in ISTAT_KEEP if c in d.columns]].copy()
+    d['REF_AREA'] = d['REF_AREA'].str.zfill(6)
+    d['TIME_PERIOD'] = pd.to_numeric(d['TIME_PERIOD'], errors='coerce').astype('Int64')
+    d['OBS_VALUE'] = pd.to_numeric(d['OBS_VALUE'], errors='coerce')
+    d = d.dropna(subset=['TIME_PERIOD', 'OBS_VALUE'])
+    return d.sort_values([c for c in d.columns if c not in ('OBS_VALUE', 'OBS_STATUS')]).reset_index(drop=True)
+
+def run_istat():
+    for flow, key, kpi, name, areas in ISTAT_JOBS:
+        def one(flow=flow, key=key, kpi=kpi, name=name, areas=areas):
+            store(istat(flow, key, areas), 'Roma', kpi, name)
+        job(one, label=f'Roma/{name}')
+
+
+# ---------------------------------------------------------------- Lazio: ARPA Lazio municipal air-quality standards (dati.lazio.it)
+LAZIO_CK = 'https://dati.lazio.it/api/3/action/package_show'
+LAZIO_AQ_PKG = 'standard-comunali-della-qualita-dell-aria'  # ARPA Lazio modelled annual means for every municipality
+
+def lazio_aq_parse(raw, year):
+    """Year files differ (one- or multi-row headers); pick the MED annual mean of PM10, PM2.5, NO2 per municipality."""
+    txt = raw.decode('utf-8-sig') if raw[:3] == b'\xef\xbb\xbf' else raw.decode('latin-1')
+    rows = [l.split(';') for l in txt.splitlines()]
+    hi = next((i for i, r in enumerate(rows) if r and r[0].strip().lower().startswith('cod istat')), None)
+    if hi is None: return []
+    n = len(rows[hi])
+    def ff(r):
+        out, last = [], ''
+        for c in (r + [''] * n)[:n]:
+            last = c.strip() or last; out.append(last)
+        return out
+    top = [ff(rows[i]) for i in range(hi)]
+    hdr = [' '.join([t[j] for t in top] + [rows[hi][j].strip()]) for j in range(n)]
+    pats = [('PM10', r'PM10.*media annua.*MED'), ('PM2.5', r'PM2[.,]5.*media annua.*MED'), ('NO2', r'NO2.*media annua.*MED')]
+    cols = {pol: next((k for k, h in enumerate(hdr) if re.search(pt, h, re.I)), None) for pol, pt in pats}
+    out = []
+    for r in rows[hi + 1:]:
+        if not r or not re.match(r'^\d{7,8}$', r[0].strip()): continue
+        for pol, j in cols.items():
+            if j is None or j >= len(r): continue
+            try: v = float(r[j].strip().replace(',', '.'))
+            except ValueError: continue
+            out.append((r[0].strip()[-6:], r[1].strip(), pol, year, v))
+    return out
+
+def run_lazio_aq():
+    path = os.path.join(DATA, 'Roma', KPI_DIR[13], 'arpa_lazio_standard_comunali_qualita_aria.csv')
+    res = get(LAZIO_CK, params={'id': LAZIO_AQ_PKG}).json()['result']['resources']
+    rows = []
+    for x in res:
+        m = re.search(r'(20\d\d)', x.get('name', '') + x.get('url', ''))
+        if x.get('format', '').upper() != 'CSV' or not m: continue
+        try:
+            r = S.get(x['url'], timeout=TIMEOUT)  # no retries: some years' links are broken on the portal
+        except requests.RequestException:
+            continue
+        if r.status_code != 200 or r.content[:20].lstrip().lower().startswith(b'<!doctype'): continue
+        rows += lazio_aq_parse(r.content, int(m.group(1)))
+    d = pd.DataFrame(rows, columns=['cod_istat', 'comune', 'inquinante', 'anno', 'media_annua_MED'])
+    if os.path.exists(path):  # a year whose file is temporarily broken keeps its previous values
+        old = pd.read_csv(path, dtype={'cod_istat': str})
+        d = pd.concat([d, old[~old['anno'].isin(set(d['anno']))]], ignore_index=True)
+    d = d[d['cod_istat'].str.startswith('058')].sort_values(['cod_istat', 'inquinante', 'anno']).reset_index(drop=True)
+    store(d, 'Roma', 13, 'arpa_lazio_standard_comunali_qualita_aria')
+
+
+# ---------------------------------------------------------------- Roma Servizi per la Mobilita GTFS (weekly supply snapshot)
+RM_GTFS = 'https://romamobilita.it/wp-content/uploads/shared/rome_static_gtfs.zip'
+ROUTE_TYPE = {0: 'tram', 1: 'metro', 2: 'rail', 3: 'bus', 11: 'trolleybus'}
+
+def run_gtfs():
+    """Scheduled trips on the next Wednesday of the published timetable, by mode. One row set per feed date,
+    so the file grows into a time series of PT supply (the feed itself only holds the current timetable)."""
+    path = os.path.join(DATA, 'Roma', KPI_DIR[3], 'roma_mobilita_gtfs_offerta_feriale.csv')
+    r = get(RM_GTFS); r.raise_for_status()
+    z = zipfile.ZipFile(io.BytesIO(r.content))
+    feed = '%04d-%02d-%02d' % z.getinfo('trips.txt').date_time[:3]
+    old = pd.read_csv(path, dtype=str) if os.path.exists(path) else None
+    if old is not None and feed in set(old['feed_date']):
+        REPORT.append(('same', os.path.relpath(path, DATA), f'feed {feed} already stored')); return
+    rd_ = lambda f, **k: pd.read_csv(z.open(f), dtype=str, **k)
+    routes = rd_('routes.txt', usecols=['route_id', 'route_type'])
+    trips = rd_('trips.txt', usecols=['route_id', 'service_id'])
+    cal = rd_('calendar_dates.txt')
+    active = set()
+    if 'calendar.txt' in z.namelist():
+        c = rd_('calendar.txt')
+    else:
+        c = None
+    days = sorted(cal['date'].unique())
+    days = [x for x in days if x >= feed.replace('-', '')] or days
+    weds = [x for x in days if pd.Timestamp(x).weekday() == 2]
+    day = weds[0] if weds else days[0]
+    if c is not None:
+        c = c[(c['start_date'] <= day) & (c['end_date'] >= day) & (c['wednesday'] == '1')]
+        active |= set(c['service_id'])
+    q = cal[cal['date'] == day]
+    active |= set(q[q['exception_type'] == '1']['service_id']); active -= set(q[q['exception_type'] == '2']['service_id'])
+    t = trips[trips['service_id'].isin(active)].merge(routes, on='route_id')
+    t['modo'] = t['route_type'].astype(int).map(ROUTE_TYPE).fillna('other')
+    g = t.groupby('modo').agg(corse=('route_id', 'size'), linee=('route_id', 'nunique')).reset_index()
+    g.insert(0, 'giorno_riferimento', f'{day[:4]}-{day[4:6]}-{day[6:]}'); g.insert(0, 'feed_date', feed)
+    g = g.astype(str)
+    d = pd.concat([old, g], ignore_index=True) if old is not None else g
+    store(d.sort_values(['feed_date', 'modo']).reset_index(drop=True), 'Roma', 3, 'roma_mobilita_gtfs_offerta_feriale')
+
+
+STEPS = {'eurostat': run_eurostat, 'osp': run_osp, 'lsp': run_lsp, 'eea': run_eea, 'rs': run_rs, 'istat': run_istat, 'lazio_aq': run_lazio_aq, 'gtfs': run_gtfs}
 
 if __name__ == '__main__':
     only = os.environ.get('ONLY')  # e.g. ONLY=eurostat,osp

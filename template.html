@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BIO-INTEL-MOB · KPI Monitoring Dashboard · Riga & Vilnius Mega Pilot</title>
+<title>BIO-INTEL-MOB · KPI Monitoring Dashboard · Riga, Vilnius &amp; Rome pilots</title>
 <style>
 :root{
   color-scheme: light;
@@ -13,7 +13,7 @@
   --accent:#1e489b; --accent-soft:#e8edf7; --mob-text:#00756e;
   --good:#0ca30c; --good-text:#006300; --warning:#fab219; --serious:#ec835a; --critical:#d03b3b; --critical-text:#b02a2a;
   --band:rgba(0,167,157,.08); --band-line:rgba(0,167,157,.45);
-  --e-vrd:#2a78d6; --e-riga:#eb6834; --e-lt:#00a79d; --e-lv:#eda100; --e-vcity:#e87ba4; --e-pieriga:#4a9e3b; --e-eu:#6250d6; --e-lt01:#e34948;
+  --e-vrd:#2a78d6; --e-riga:#eb6834; --e-lt:#00a79d; --e-lv:#eda100; --e-vcity:#e87ba4; --e-pieriga:#4a9e3b; --e-eu:#6250d6; --e-lt01:#e34948; --e-rome:#a0522d; --e-romering:#1f8a70; --e-lazio:#7a8b2e; --e-it:#5b6b7a;
   --s1:#2a78d6; --s2:#eb6834; --s3:#00a79d; --s4:#eda100; --s5:#e87ba4; --s6:#4a9e3b; --s7:#6250d6; --s8:#e34948;
 }
 :root[data-theme="dark"]{ --navy:#e6ebf7;
@@ -22,7 +22,7 @@
   --text-primary:#f0efec; --text-secondary:#c3c2b7; --text-muted:#8f8e86;
   --accent:#8fb0ee; --accent-soft:#1c2740; --mob-text:#3cc8bd; --good-text:#4cc94c; --critical-text:#f08080;
   --band:rgba(0,167,157,.12); --band-line:rgba(0,167,157,.55);
-  --e-vrd:#3987e5; --e-riga:#d95926; --e-lt:#00968d; --e-lv:#c98500; --e-vcity:#d55181; --e-pieriga:#3f8f33; --e-eu:#9085e9; --e-lt01:#e66767;
+  --e-vrd:#3987e5; --e-riga:#d95926; --e-lt:#00968d; --e-lv:#c98500; --e-vcity:#d55181; --e-pieriga:#3f8f33; --e-eu:#9085e9; --e-lt01:#e66767; --e-rome:#c8703f; --e-romering:#2fae8f; --e-lazio:#9aae45; --e-it:#8e9cab;
   --s1:#3987e5; --s2:#d95926; --s3:#00968d; --s4:#c98500; --s5:#d55181; --s6:#3f8f33; --s7:#9085e9; --s8:#e66767;
 }
 *{box-sizing:border-box}
@@ -163,13 +163,13 @@ footer{color:var(--text-muted);font-size:12px;text-align:center;padding:20px}
       <span class="sep"></span>
       <div>
         <h1>KPI Monitoring Dashboard</h1>
-        <div class="sub">Riga &amp; Vilnius Mega Pilot (T4.6) · KPIs as defined in Grant Agreement 101239638 · Baseline &amp; impact tracking</div>
+        <div class="sub">Riga &amp; Vilnius Mega Pilot (T4.6) and Rome pilot site · KPIs as defined in Grant Agreement 101239638 · Baseline &amp; impact tracking</div>
       </div>
     </div>
     <div class="controls">
       <div class="ctl"><span class="lbl">Pilot site</span>
         <div class="seg" id="citySeg" role="group" aria-label="Pilot site">
-          <button data-v="all" aria-pressed="true">Both</button><button data-v="Vilnius" aria-pressed="false">Vilnius</button><button data-v="Riga" aria-pressed="false">Riga</button>
+          <button data-v="all" aria-pressed="true">All</button><button data-v="Vilnius" aria-pressed="false">Vilnius</button><button data-v="Riga" aria-pressed="false">Riga</button><button data-v="Rome" aria-pressed="false">Rome</button>
         </div></div>
       <div class="ctl"><label for="baseSel">Baseline</label>
         <select id="baseSel">
@@ -233,7 +233,7 @@ footer{color:var(--text-muted);font-size:12px;text-align:center;padding:20px}
         <li><b>Baseline.</b> By default the baseline is the last value observed before the project start (1 January 2026), i.e. the latest year ≤ 2025. For monthly series the baseline is the mean of the baseline year and "latest" is the mean of the last 12 available months. The shaded band marks the project period (Jan 2026 - Jun 2029, 42 months); the x-axis runs to 2029 so future observations can be compared directly against the pre-project trend.</li>
         <li><b>Δ vs baseline</b> is coloured by the desired direction of the KPI (green ▼/▲ = moving towards the GA target, red = away). It is a descriptive change, not an impact estimate: impact attribution needs pilot-area data and a counterfactual (e.g. difference-in-differences against comparable municipalities, or the national trend shown here).</li>
         <li><b>GA target line</b> (optional) draws baseline × (1 + target %) at the end of the project. For national or regional proxies it is shown only as a scale reference; the GA targets refer to the pilot target areas.</li>
-        <li><b>Geographic level</b> is printed beside every series (Municipality, City, NUTS 2 region, National, Monitoring station, EU benchmark). The Vilnius pilot is in Vilnius District Municipality (Vilniaus r. sav.), three PUMH mobility hubs; Riga pilot is led by the Riga Planning Region.</li>
+        <li><b>Geographic level</b> is printed beside every series (Municipality, City, NUTS 2 region, National, Monitoring station, EU benchmark). The Vilnius pilot is in Vilnius District Municipality (Vilniaus r. sav.), three PUMH mobility hubs; Riga pilot is led by the Riga Planning Region. Rome pilot site: series for Roma Capitale, the peri-urban ring of the Metropolitan City of Rome (120 municipalities excluding Roma Capitale, analogous to Vilnius district / Pierīga), Lazio region (NUTS 2) and Italy.</li>
       </ul>
     </div>
     <div class="note">
@@ -244,6 +244,7 @@ footer{color:var(--text-muted);font-size:12px;text-align:center;padding:20px}
         <li>Air quality: no EEA station inside the Vilnius District pilot area (city stations shown); Riga station network changed - no valid annual values 2022-2024.</li>
         <li>Lithuanian vehicle register series have a methodology break between 2013 and 2014; series start in 2014.</li>
         <li>2026 air-quality values are year-to-date (partial year).</li>
+        <li>Rome: ISTAT publishes municipal accident and vehicle data but no VRU split at municipal level; ARPA Lazio municipal air-quality files are available only for some years on dati.lazio.it; the GTFS supply series starts in December 2026 (weekly snapshots). EEA station data for Rome are added by the weekly update.</li>
       </ul>
     </div>
     <div class="note" style="overflow:auto">
@@ -399,7 +400,7 @@ function niceTicks(a,b,n){ const span=b-a||1; const raw=span/n; const mag=Math.p
   const st=[1,2,2.5,5,10].map(x=>x*mag).find(x=>x>=raw)||10*mag; const t=[]; for(let v=Math.floor(a/st)*st; v<=b+st*0.001; v+=st) t.push(+v.toFixed(10)); return t; }
 
 /* ---------------- overview ---------------- */
-function headline(k){ const ok=c=>visibleSeries(c).some(s=>s.city!=='EU'); return [k.charts.find(c=>c.headline)].concat(k.charts).find(c=>c&&ok(c)) || k.charts.find(c=>c.headline) || k.charts[0]; }
+function headline(k){ const ok=c=>visibleSeries(c).some(s=>s.city!=='EU'); return k.charts.filter(c=>c.headline).concat(k.charts).find(c=>c&&ok(c)) || k.charts.find(c=>c.headline) || k.charts[0]; }
 function renderOverview(){
   const c={partial:0,proxy:0,pending:0}; DATA.kpis.forEach(k=>c[k.status]++);
   const nser = DATA.kpis.reduce((a,k)=>a+k.charts.reduce((b,ch)=>b+ch.series.length,0),0);
@@ -457,7 +458,7 @@ function renderDetail(){
     </div></div>`;
   if (!k.charts.length){
     h+=`<div class="pend"><h3>Data pending - to be collected by the pilot</h3>
-      <p class="sub">No public time series exists for this KPI at any geographic level. The baseline has to be established by the pilot partners (Vilnius District Municipality / MRU; Riga Planning Region / TTI) before the PUMHs open, and the same measurement repeated after deployment.</p>
+      <p class="sub">No public time series exists for this KPI at any geographic level. The baseline has to be established by the pilot partners (Vilnius District Municipality / MRU; Riga Planning Region / TTI; Rome pilot partners) before the PUMHs open, and the same measurement repeated after deployment.</p>
       <p class="sub"><b>Required:</b> ${esc(k.primary_data)}</p></div><div class="charts" style="margin-top:14px"><div class="ccard"><h3>Baseline placeholder</h3><div class="unit">to be populated with pilot measurements</div><div class="chart" id="ph"></div></div></div>`;
     el.innerHTML=h;
     const ph={title:'placeholder',unit:'',series:[]}; document.getElementById('ph').innerHTML = placeholderSvg(); return;
@@ -473,7 +474,7 @@ function renderDetail(){
     if (!vs.length){ ce.innerHTML='<div class="empty">No series for this pilot site at any level - switch the pilot filter or see Data coverage.</div>'; return; }
     lg.innerHTML = vs.map(s=>`<span><i style="background:${seriesColor(c,s,s._i)}"></i>${esc(s.label)}<em>${esc(s.level)}</em></span>`).join('') + (vs.some(s=>s.freq==='M'&&s.data.length>36)?'<span><i style="background:var(--text-muted);opacity:.35;height:1px"></i>monthly value · bold = 12-month moving average</span>':'') + `<span><i style="background:transparent;border:2px solid var(--text-muted);width:10px;height:10px;border-radius:50%"></i>baseline</span>`;
     if (c.kind==='stations' && state.city==='all'){
-      const groups=['Vilnius','Riga'].map(ct=>[ct,vs.filter(s=>s.city===ct)]).filter(g=>g[1].length);
+      const groups=['Vilnius','Riga','Rome'].map(ct=>[ct,vs.filter(s=>s.city===ct)]).filter(g=>g[1].length);
       ce.innerHTML='<div class="panels2">'+groups.map((g,j)=>`<div><div class="ptitle">${g[0]}</div><div class="pc" data-j="${j}"></div></div>`).join('')+'</div>';
       const gx=Math.floor(Math.min(...vs.flatMap(s=>s.data.map(p=>tnum(p[0])))));
       groups.forEach((g,j)=>lineChart(ce.querySelector(`.pc[data-j="${j}"]`), c, g[1], {w:520,h:250,m:{l:40,r:8,t:12,b:26},target:k.target,xmin:gx}));
@@ -509,12 +510,12 @@ function downloadCsv(c, vs){ const rows=[['kpi_chart','series','geographic_level
 
 /* ---------------- coverage ---------------- */
 function renderCoverage(){
-  const cols=[['vrd','Vilnius district'],['vcity','Vilnius city'],['lt01','LT01'],['lt','Lithuania'],['riga','Riga city'],['pieriga','Pierīga'],['lv','Latvia'],['stn','Stations'],['eu','EU-27']];
+  const cols=[['vrd','Vilnius district'],['vcity','Vilnius city'],['lt01','LT01'],['lt','Lithuania'],['riga','Riga city'],['pieriga','Pierīga'],['lv','Latvia'],['rome','Rome city'],['romering','Rome metro ring'],['lazio','Lazio'],['it','Italy'],['stn','Stations'],['eu','EU-27']];
   let h=`<thead><tr><th>KPI</th><th>Indicator</th><th>Status</th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}<th>Series</th></tr></thead><tbody>`;
   DATA.kpis.forEach(k=>{ const ents=new Set(k.charts.flatMap(c=>c.series.map(s=>s.entity)));
     h+=`<tr><td><b>${k.id}</b></td><td>${esc(k.name)}</td><td><span class="badge st-${k.status}"><span class="dot"></span>${statusIcon[k.status]} ${k.status}</span></td>${cols.map(c=>`<td class="${ents.has(c[0])?'y':'p'}">${ents.has(c[0])?'●':'·'}</td>`).join('')}<td>${k.charts.reduce((a,c)=>a+c.series.length,0)}</td></tr>`; });
   document.getElementById('covTable').innerHTML=h+'</tbody>';
-  const S=[['S1','Eurostat - modal split, vehicles, road safety, GHG inventory, Urban Audit','National / NUTS / city'],['S2','Statistics Lithuania (osp.stat.gov.lt)','National → municipality'],['S3','Official Statistics Portal of Latvia (data.stat.gov.lv)','National → municipality'],['S4','EEA / Eurostat GHG inventory (env_air_gge)','National'],['S5','EEA air quality e-reporting (E1a / E2a)','Monitoring station'],['S6','CARE via Eurostat tran_sf_roadus','National'],['S7','data.gov.lt traffic counters (dataset 1249) - not yet downloaded (cloud access blocked)','Road section'],['S8','Rīgas satiksme e-ticket validations & GTFS (data.gov.lv)','Route / month'],['S9','Riga strategic noise maps 2018 / 2021 (data.gov.lv)','GIS layer'],['S10','data.gov.lt road accidents (dataset 3164) - not yet downloaded','Accident point']];
+  const S=[['S1','Eurostat - modal split, vehicles, road safety, GHG inventory, Urban Audit','National / NUTS / city'],['S2','Statistics Lithuania (osp.stat.gov.lt)','National → municipality'],['S3','Official Statistics Portal of Latvia (data.stat.gov.lv)','National → municipality'],['S4','EEA / Eurostat GHG inventory (env_air_gge)','National'],['S5','EEA air quality e-reporting (E1a / E2a)','Monitoring station'],['S6','CARE via Eurostat tran_sf_roadus','National'],['S7','data.gov.lt traffic counters (dataset 1249) - not yet downloaded (cloud access blocked)','Road section'],['S8','Rīgas satiksme e-ticket validations & GTFS (data.gov.lv)','Route / month'],['S9','Riga strategic noise maps 2018 / 2021 (data.gov.lv)','GIS layer'],['S10','data.gov.lt road accidents (dataset 3164) - not yet downloaded','Accident point'],['S11','Eurostat Urban Audit (IT001C Rome) and regional tables tran_r_vehst / tran_r_acci (ITI4 Lazio)','City / NUTS 2'],['S12','ISTAT SDMX (esploradati.istat.it) - urban environment indicators for Rome, road accidents and vehicle register for the 121 municipalities of the Metropolitan City','Municipality'],['S13','ARPA Lazio municipal air-quality standards (dati.lazio.it)','Municipality'],['S14','Roma Servizi per la Mobilità GTFS timetable (romamobilita.it)','Route / weekday']];
   document.getElementById('srcTable').innerHTML='<thead><tr><th>ID</th><th style="text-align:left">Source</th><th style="text-align:left">Finest level</th></tr></thead><tbody>'+S.map(r=>`<tr><td>${r[0]}</td><td style="text-align:left">${esc(r[1])}</td><td style="text-align:left">${esc(r[2])}</td></tr>`).join('')+'</tbody>';
 }
 
@@ -529,7 +530,7 @@ document.getElementById('euChk').onchange=e=>{ state.eu=e.target.checked; render
 document.getElementById('tgtChk').onchange=e=>{ state.tgt=e.target.checked; renderAll(); };
 const mq=matchMedia('(prefers-color-scheme: dark)'); if(mq.matches) document.documentElement.dataset.theme='dark';
 document.getElementById('themeBtn').onclick=()=>{ const r=document.documentElement; r.dataset.theme = r.dataset.theme==='dark'?'light':'dark'; renderAll(); };
-document.getElementById('foot').textContent = `Data built ${DATA.meta.generated} from public sources (Eurostat, EEA, Statistics Lithuania, Official Statistics Portal of Latvia, Rīgas satiksme). KPI definitions: Grant Agreement 101239638 BIO-INTEL-MOB, Part B. Values are descriptive; impact attribution follows the WP5 / T5.1 methodology.`;
+document.getElementById('foot').textContent = `Data built ${DATA.meta.generated} from public sources (Eurostat, EEA, Statistics Lithuania, Official Statistics Portal of Latvia, Rīgas satiksme, ISTAT, ARPA Lazio, Roma Servizi per la Mobilità). KPI definitions: Grant Agreement 101239638 BIO-INTEL-MOB, Part B. Values are descriptive; impact attribution follows the WP5 / T5.1 methodology.`;
 let rz; addEventListener('resize',()=>{clearTimeout(rz); rz=setTimeout(renderAll,200);});
 const hk=location.hash.match(/kpi(\d+)/); if(hk){ state.kpi=+hk[1]; setTab('detail'); } else renderAll();
 </script>
