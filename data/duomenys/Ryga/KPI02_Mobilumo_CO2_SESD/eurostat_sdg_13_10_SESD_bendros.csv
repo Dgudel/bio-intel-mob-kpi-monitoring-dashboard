@@ -34,6 +34,7 @@ A,TOTX4_MEMO,Total (excluding LULUCF and memo items),I90,"Index, 1990=100",LV,La
 A,TOTX4_MEMO,Total (excluding LULUCF and memo items),I90,"Index, 1990=100",LV,Latvia,2022,38.5,
 A,TOTX4_MEMO,Total (excluding LULUCF and memo items),I90,"Index, 1990=100",LV,Latvia,2023,38.0,
 A,TOTX4_MEMO,Total (excluding LULUCF and memo items),I90,"Index, 1990=100",LV,Latvia,2024,37.0,
+A,TOTX4_MEMO,Total (excluding LULUCF and memo items),I90,"Index, 1990=100",LV,Latvia,2025,37.1,p
 A,TOTX4_MEMO,Total (excluding LULUCF and memo items),MTCO2E,Million tonnes of CO2 equivalent,LV,Latvia,1990,26.0,
 A,TOTX4_MEMO,Total (excluding LULUCF and memo items),MTCO2E,Million tonnes of CO2 equivalent,LV,Latvia,1991,24.2,
 A,TOTX4_MEMO,Total (excluding LULUCF and memo items),MTCO2E,Million tonnes of CO2 equivalent,LV,Latvia,1992,19.4,
@@ -69,6 +70,7 @@ A,TOTX4_MEMO,Total (excluding LULUCF and memo items),MTCO2E,Million tonnes of CO
 A,TOTX4_MEMO,Total (excluding LULUCF and memo items),MTCO2E,Million tonnes of CO2 equivalent,LV,Latvia,2022,10.0,
 A,TOTX4_MEMO,Total (excluding LULUCF and memo items),MTCO2E,Million tonnes of CO2 equivalent,LV,Latvia,2023,9.9,
 A,TOTX4_MEMO,Total (excluding LULUCF and memo items),MTCO2E,Million tonnes of CO2 equivalent,LV,Latvia,2024,9.6,
+A,TOTX4_MEMO,Total (excluding LULUCF and memo items),MTCO2E,Million tonnes of CO2 equivalent,LV,Latvia,2025,9.7,p
 A,TOTX4_MEMO,Total (excluding LULUCF and memo items),T_HAB,Tonnes per capita,LV,Latvia,1990,9.8,
 A,TOTX4_MEMO,Total (excluding LULUCF and memo items),T_HAB,Tonnes per capita,LV,Latvia,1991,9.1,
 A,TOTX4_MEMO,Total (excluding LULUCF and memo items),T_HAB,Tonnes per capita,LV,Latvia,1992,7.4,
@@ -104,6 +106,7 @@ A,TOTX4_MEMO,Total (excluding LULUCF and memo items),T_HAB,Tonnes per capita,LV,
 A,TOTX4_MEMO,Total (excluding LULUCF and memo items),T_HAB,Tonnes per capita,LV,Latvia,2022,5.3,
 A,TOTX4_MEMO,Total (excluding LULUCF and memo items),T_HAB,Tonnes per capita,LV,Latvia,2023,5.3,
 A,TOTX4_MEMO,Total (excluding LULUCF and memo items),T_HAB,Tonnes per capita,LV,Latvia,2024,5.2,
+A,TOTX4_MEMO,Total (excluding LULUCF and memo items),T_HAB,Tonnes per capita,LV,Latvia,2025,5.2,p
 A,TOTXMEMO,Total (excluding memo items),I90,"Index, 1990=100",LV,Latvia,1990,100.0,
 A,TOTXMEMO,Total (excluding memo items),I90,"Index, 1990=100",LV,Latvia,1991,87.0,
 A,TOTXMEMO,Total (excluding memo items),I90,"Index, 1990=100",LV,Latvia,1992,50.0,
@@ -139,6 +142,7 @@ A,TOTXMEMO,Total (excluding memo items),I90,"Index, 1990=100",LV,Latvia,2021,70.
 A,TOTXMEMO,Total (excluding memo items),I90,"Index, 1990=100",LV,Latvia,2022,89.6,
 A,TOTXMEMO,Total (excluding memo items),I90,"Index, 1990=100",LV,Latvia,2023,83.1,
 A,TOTXMEMO,Total (excluding memo items),I90,"Index, 1990=100",LV,Latvia,2024,89.9,
+A,TOTXMEMO,Total (excluding memo items),I90,"Index, 1990=100",LV,Latvia,2025,86.2,p
 A,TOTXMEMO,Total (excluding memo items),MTCO2E,Million tonnes of CO2 equivalent,LV,Latvia,1990,13.9,
 A,TOTXMEMO,Total (excluding memo items),MTCO2E,Million tonnes of CO2 equivalent,LV,Latvia,1991,12.1,
 A,TOTXMEMO,Total (excluding memo items),MTCO2E,Million tonnes of CO2 equivalent,LV,Latvia,1992,6.9,
@@ -174,6 +178,7 @@ A,TOTXMEMO,Total (excluding memo items),MTCO2E,Million tonnes of CO2 equivalent,
 A,TOTXMEMO,Total (excluding memo items),MTCO2E,Million tonnes of CO2 equivalent,LV,Latvia,2022,12.5,
 A,TOTXMEMO,Total (excluding memo items),MTCO2E,Million tonnes of CO2 equivalent,LV,Latvia,2023,11.6,
 A,TOTXMEMO,Total (excluding memo items),MTCO2E,Million tonnes of CO2 equivalent,LV,Latvia,2024,12.5,
+A,TOTXMEMO,Total (excluding memo items),MTCO2E,Million tonnes of CO2 equivalent,LV,Latvia,2025,12.0,p
 A,TOTXMEMO,Total (excluding memo items),T_HAB,Tonnes per capita,LV,Latvia,1990,5.2,
 A,TOTXMEMO,Total (excluding memo items),T_HAB,Tonnes per capita,LV,Latvia,1991,4.6,
 A,TOTXMEMO,Total (excluding memo items),T_HAB,Tonnes per capita,LV,Latvia,1992,2.7,
@@ -209,3 +214,4 @@ A,TOTXMEMO,Total (excluding memo items),T_HAB,Tonnes per capita,LV,Latvia,2021,5
 A,TOTXMEMO,Total (excluding memo items),T_HAB,Tonnes per capita,LV,Latvia,2022,6.6,
 A,TOTXMEMO,Total (excluding memo items),T_HAB,Tonnes per capita,LV,Latvia,2023,6.1,
 A,TOTXMEMO,Total (excluding memo items),T_HAB,Tonnes per capita,LV,Latvia,2024,6.7,
+A,TOTXMEMO,Total (excluding memo items),T_HAB,Tonnes per capita,LV,Latvia,2025,6.5,p

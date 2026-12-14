@@ -34,6 +34,7 @@ A,TOTX4_MEMO,Total (excluding LULUCF and memo items),I90,"Index, 1990=100",LT,Li
 A,TOTX4_MEMO,Total (excluding LULUCF and memo items),I90,"Index, 1990=100",LT,Lithuania,2022,38.7,
 A,TOTX4_MEMO,Total (excluding LULUCF and memo items),I90,"Index, 1990=100",LT,Lithuania,2023,37.6,
 A,TOTX4_MEMO,Total (excluding LULUCF and memo items),I90,"Index, 1990=100",LT,Lithuania,2024,38.5,
+A,TOTX4_MEMO,Total (excluding LULUCF and memo items),I90,"Index, 1990=100",LT,Lithuania,2025,36.6,p
 A,TOTX4_MEMO,Total (excluding LULUCF and memo items),MTCO2E,Million tonnes of CO2 equivalent,LT,Lithuania,1990,47.5,
 A,TOTX4_MEMO,Total (excluding LULUCF and memo items),MTCO2E,Million tonnes of CO2 equivalent,LT,Lithuania,1991,49.4,
 A,TOTX4_MEMO,Total (excluding LULUCF and memo items),MTCO2E,Million tonnes of CO2 equivalent,LT,Lithuania,1992,30.4,
@@ -69,6 +70,7 @@ A,TOTX4_MEMO,Total (excluding LULUCF and memo items),MTCO2E,Million tonnes of CO
 A,TOTX4_MEMO,Total (excluding LULUCF and memo items),MTCO2E,Million tonnes of CO2 equivalent,LT,Lithuania,2022,18.4,
 A,TOTX4_MEMO,Total (excluding LULUCF and memo items),MTCO2E,Million tonnes of CO2 equivalent,LT,Lithuania,2023,17.9,
 A,TOTX4_MEMO,Total (excluding LULUCF and memo items),MTCO2E,Million tonnes of CO2 equivalent,LT,Lithuania,2024,18.3,
+A,TOTX4_MEMO,Total (excluding LULUCF and memo items),MTCO2E,Million tonnes of CO2 equivalent,LT,Lithuania,2025,17.4,p
 A,TOTX4_MEMO,Total (excluding LULUCF and memo items),T_HAB,Tonnes per capita,LT,Lithuania,1990,12.8,
 A,TOTX4_MEMO,Total (excluding LULUCF and memo items),T_HAB,Tonnes per capita,LT,Lithuania,1991,13.4,
 A,TOTX4_MEMO,Total (excluding LULUCF and memo items),T_HAB,Tonnes per capita,LT,Lithuania,1992,8.2,
@@ -104,6 +106,7 @@ A,TOTX4_MEMO,Total (excluding LULUCF and memo items),T_HAB,Tonnes per capita,LT,
 A,TOTX4_MEMO,Total (excluding LULUCF and memo items),T_HAB,Tonnes per capita,LT,Lithuania,2022,6.5,
 A,TOTX4_MEMO,Total (excluding LULUCF and memo items),T_HAB,Tonnes per capita,LT,Lithuania,2023,6.2,
 A,TOTX4_MEMO,Total (excluding LULUCF and memo items),T_HAB,Tonnes per capita,LT,Lithuania,2024,6.3,
+A,TOTX4_MEMO,Total (excluding LULUCF and memo items),T_HAB,Tonnes per capita,LT,Lithuania,2025,6.0,p
 A,TOTXMEMO,Total (excluding memo items),I90,"Index, 1990=100",LT,Lithuania,1990,100.0,
 A,TOTXMEMO,Total (excluding memo items),I90,"Index, 1990=100",LT,Lithuania,1991,101.9,
 A,TOTXMEMO,Total (excluding memo items),I90,"Index, 1990=100",LT,Lithuania,1992,58.7,
@@ -139,6 +142,7 @@ A,TOTXMEMO,Total (excluding memo items),I90,"Index, 1990=100",LT,Lithuania,2021,
 A,TOTXMEMO,Total (excluding memo items),I90,"Index, 1990=100",LT,Lithuania,2022,27.5,
 A,TOTXMEMO,Total (excluding memo items),I90,"Index, 1990=100",LT,Lithuania,2023,26.5,
 A,TOTXMEMO,Total (excluding memo items),I90,"Index, 1990=100",LT,Lithuania,2024,24.0,
+A,TOTXMEMO,Total (excluding memo items),I90,"Index, 1990=100",LT,Lithuania,2025,23.6,p
 A,TOTXMEMO,Total (excluding memo items),MTCO2E,Million tonnes of CO2 equivalent,LT,Lithuania,1990,43.6,
 A,TOTXMEMO,Total (excluding memo items),MTCO2E,Million tonnes of CO2 equivalent,LT,Lithuania,1991,44.4,
 A,TOTXMEMO,Total (excluding memo items),MTCO2E,Million tonnes of CO2 equivalent,LT,Lithuania,1992,25.6,
@@ -174,6 +178,7 @@ A,TOTXMEMO,Total (excluding memo items),MTCO2E,Million tonnes of CO2 equivalent,
 A,TOTXMEMO,Total (excluding memo items),MTCO2E,Million tonnes of CO2 equivalent,LT,Lithuania,2022,12.0,
 A,TOTXMEMO,Total (excluding memo items),MTCO2E,Million tonnes of CO2 equivalent,LT,Lithuania,2023,11.6,
 A,TOTXMEMO,Total (excluding memo items),MTCO2E,Million tonnes of CO2 equivalent,LT,Lithuania,2024,10.5,
+A,TOTXMEMO,Total (excluding memo items),MTCO2E,Million tonnes of CO2 equivalent,LT,Lithuania,2025,10.3,p
 A,TOTXMEMO,Total (excluding memo items),T_HAB,Tonnes per capita,LT,Lithuania,1990,11.8,
 A,TOTXMEMO,Total (excluding memo items),T_HAB,Tonnes per capita,LT,Lithuania,1991,12.0,
 A,TOTXMEMO,Total (excluding memo items),T_HAB,Tonnes per capita,LT,Lithuania,1992,6.9,
@@ -209,3 +214,4 @@ A,TOTXMEMO,Total (excluding memo items),T_HAB,Tonnes per capita,LT,Lithuania,202
 A,TOTXMEMO,Total (excluding memo items),T_HAB,Tonnes per capita,LT,Lithuania,2022,4.2,
 A,TOTXMEMO,Total (excluding memo items),T_HAB,Tonnes per capita,LT,Lithuania,2023,4.0,
 A,TOTXMEMO,Total (excluding memo items),T_HAB,Tonnes per capita,LT,Lithuania,2024,3.6,
+A,TOTXMEMO,Total (excluding memo items),T_HAB,Tonnes per capita,LT,Lithuania,2025,3.6,p
