@@ -18,6 +18,9 @@ Rome pilot (added 2026-12): Eurostat (Italy, Lazio NUTS 2 ITI4, Urban Audit IT00
 ISTAT SDMX (esploradati.istat.it: Rome urban-environment indicators, road accidents and vehicle fleet
 for the 121 municipalities of the Metropolitan City of Rome), ARPA Lazio municipal air-quality
 standards (dati.lazio.it) and a weekly snapshot of the Roma Servizi per la Mobilita GTFS timetable.
+Cascais pilot (added 2026-12): Eurostat (Portugal, Grande Lisboa PT1A), EEA stations, monthly snapshot of
+Cascais open GIS layers (cycle lanes, micromobility stations, bus stops) and INE Portugal municipal series
+(road accidents and victims, new cars, population, car fuel use, commuting mode shares).
 Optional env CITIES=Roma,Ryga limits Eurostat/EEA jobs to those folders.
 """
 import io, os, re, sys, time, zipfile, json
@@ -127,27 +130,27 @@ def eurostat(code, **filters):
         if t.notna().all(): df['time'] = t.astype(int)
     return df
 
-NAT = {'Vilnius': ['LT'], 'Ryga': ['LV'], 'Roma': ['IT'], 'ES_palyginimas': ['EU27_2020']}
-UA = {'Vilnius': ['LT001C', 'LT001L'], 'Ryga': ['LV001C', 'LV001L'], 'Roma': ['IT001C', 'IT001L']}
+NAT = {'Vilnius': ['LT'], 'Ryga': ['LV'], 'Roma': ['IT'], 'Cascais': ['PT'], 'ES_palyginimas': ['EU27_2020']}
+UA = {'Vilnius': ['LT001C', 'LT001L'], 'Ryga': ['LV001C', 'LV001L'], 'Roma': ['IT001C', 'IT001L'], 'Cascais': ['PT001C', 'PT001L']}  # Cascais: Lisboa greater city / FUA
 CITIES = [c for c in os.environ.get('CITIES', '').split(',') if c]
 GGE = {'unit': 'MIO_T', 'airpol': 'GHG', 'src_crf': ['CRF1A3', 'CRF1A3B', 'CRF1A3B1', 'CRF1A3B2', 'TOTX4_MEMONIA']}
 # (dataset, filters, geo map, [(city, kpi)], file name)
 EUROSTAT_JOBS = [
-    ('tran_hv_psmod', {}, NAT, [('Vilnius', 1), ('Ryga', 1), ('Roma', 1), ('ES_palyginimas', 1)], 'eurostat_tran_hv_psmod_modalinis_pasiskirstymas'),
-    ('road_eqs_carhab', {}, {'ES_palyginimas': ['EU27_2020'], 'Roma': ['IT']}, [('ES_palyginimas', 1), ('Roma', 1)], 'eurostat_road_eqs_carhab_automobiliai_1000_gyv'),
-    ('tran_hv_frmod', {}, NAT, [('Vilnius', 6), ('Ryga', 6), ('Roma', 6), ('ES_palyginimas', 6)], 'eurostat_tran_hv_frmod_kroviniu_modalinis'),
-    ('urb_ctran', {}, {'Ryga': UA['Ryga'], 'Roma': UA['Roma']}, [('Ryga', 1), ('Roma', 1)], 'eurostat_urb_ctran_miesto_transportas'),
-    ('urb_cenv', {}, UA, [('Vilnius', 13), ('Ryga', 13), ('Roma', 13)], 'eurostat_urb_cenv_miesto_aplinka'),
-    ('env_air_gge', GGE, NAT, [('Vilnius', 2), ('Ryga', 2), ('Roma', 2), ('ES_palyginimas', 2)], 'eurostat_env_air_gge_transporto_SESD'),
-    ('sdg_13_10', {}, NAT, [('Vilnius', 2), ('Ryga', 2), ('Roma', 2)], 'eurostat_sdg_13_10_SESD_bendros'),
-    ('tran_sf_roadus', {}, NAT, [('Vilnius', 4), ('Ryga', 4), ('Roma', 4), ('ES_palyginimas', 4)], 'eurostat_tran_sf_roadus_zuve_pagal_eismo_dalyvi'),
-    ('sdg_11_52', {}, NAT, [('Vilnius', 13), ('Ryga', 13), ('Roma', 13), ('ES_palyginimas', 13)], 'eurostat_sdg_11_52_KD2_5_priesmirtines_mirtys'),
-    ('sdg_11_20', {}, NAT, [('Vilnius', 14), ('Ryga', 14), ('Roma', 14), ('ES_palyginimas', 14)], 'eurostat_sdg_11_20_triuksmo_poveikis'),
+    ('tran_hv_psmod', {}, NAT, [('Vilnius', 1), ('Ryga', 1), ('Roma', 1), ('Cascais', 1), ('ES_palyginimas', 1)], 'eurostat_tran_hv_psmod_modalinis_pasiskirstymas'),
+    ('road_eqs_carhab', {}, {'ES_palyginimas': ['EU27_2020'], 'Roma': ['IT'], 'Cascais': ['PT']}, [('ES_palyginimas', 1), ('Roma', 1), ('Cascais', 1)], 'eurostat_road_eqs_carhab_automobiliai_1000_gyv'),
+    ('tran_hv_frmod', {}, NAT, [('Vilnius', 6), ('Ryga', 6), ('Roma', 6), ('Cascais', 6), ('ES_palyginimas', 6)], 'eurostat_tran_hv_frmod_kroviniu_modalinis'),
+    ('urb_ctran', {}, {'Ryga': UA['Ryga'], 'Roma': UA['Roma'], 'Cascais': UA['Cascais']}, [('Ryga', 1), ('Roma', 1), ('Cascais', 1)], 'eurostat_urb_ctran_miesto_transportas'),
+    ('urb_cenv', {}, UA, [('Vilnius', 13), ('Ryga', 13), ('Roma', 13), ('Cascais', 13)], 'eurostat_urb_cenv_miesto_aplinka'),
+    ('env_air_gge', GGE, NAT, [('Vilnius', 2), ('Ryga', 2), ('Roma', 2), ('Cascais', 2), ('ES_palyginimas', 2)], 'eurostat_env_air_gge_transporto_SESD'),
+    ('sdg_13_10', {}, NAT, [('Vilnius', 2), ('Ryga', 2), ('Roma', 2), ('Cascais', 2)], 'eurostat_sdg_13_10_SESD_bendros'),
+    ('tran_sf_roadus', {}, NAT, [('Vilnius', 4), ('Ryga', 4), ('Roma', 4), ('Cascais', 4), ('ES_palyginimas', 4)], 'eurostat_tran_sf_roadus_zuve_pagal_eismo_dalyvi'),
+    ('sdg_11_52', {}, NAT, [('Vilnius', 13), ('Ryga', 13), ('Roma', 13), ('Cascais', 13), ('ES_palyginimas', 13)], 'eurostat_sdg_11_52_KD2_5_priesmirtines_mirtys'),
+    ('sdg_11_20', {}, NAT, [('Vilnius', 14), ('Ryga', 14), ('Roma', 14), ('Cascais', 14), ('ES_palyginimas', 14)], 'eurostat_sdg_11_20_triuksmo_poveikis'),
     ('hlth_cd_aro', {'icd10': ['J', 'I'], 'sex': 'T', 'age': 'TOTAL', 'resid': 'TOT_IN'}, NAT,
-     [('Vilnius', 16), ('Ryga', 16), ('Roma', 16)], 'eurostat_hlth_cd_aro_mirtingumas_kvepavimo_kraujotakos'),
+     [('Vilnius', 16), ('Ryga', 16), ('Roma', 16), ('Cascais', 16)], 'eurostat_hlth_cd_aro_mirtingumas_kvepavimo_kraujotakos'),
     # Rome: regional (NUTS 2 Lazio = ITI4) series; Rome Metropolitan City = ITI43 has no vehicle/accident data at Eurostat
     ('tran_r_vehst', {}, {'Roma': ['ITI4']}, [('Roma', 1)], 'eurostat_tran_r_vehst_automobiliai_regionas'),
-    ('tran_r_acci', {}, {'Roma': ['ITI4']}, [('Roma', 4)], 'eurostat_tran_r_acci_aukos_regionas'),
+    ('tran_r_acci', {}, {'Roma': ['ITI4'], 'Cascais': ['PT1A']}, [('Roma', 4), ('Cascais', 4)], 'eurostat_tran_r_acci_aukos_regionas'),  # PT1A = Grande Lisboa (NUTS 2024)
 ]
 
 def run_eurostat():
@@ -251,8 +254,8 @@ def run_lsp():
 EEA_API = 'https://eeadmz1-downloads-api-appservice.azurewebsites.net/'
 EEA_META = 'https://discomap.eea.europa.eu/App/AQViewer/download?fqn=Airquality_Dissem.b2g.measurements&f=csv'
 EEA_CITIES = {'Vilnius': ('LT', (24.95, 54.55, 25.55, 54.85)), 'Ryga': ('LV', (23.85, 56.85, 24.40, 57.10)),
-              'Roma': ('IT', (12.20, 41.70, 12.80, 42.05))}  # Roma = Rome municipality area (ARPA Lazio network)
-COUNTRY = {'LT': 'Lithuania', 'LV': 'Latvia', 'IT': 'Italy'}
+              'Roma': ('IT', (12.20, 41.70, 12.80, 42.05)), 'Cascais': ('PT', (-9.50, 38.67, -9.22, 38.80))}  # Roma = Rome municipality area (ARPA Lazio network)
+COUNTRY = {'LT': 'Lithuania', 'LV': 'Latvia', 'IT': 'Italy', 'PT': 'Portugal'}
 POLL_CODE = {8: 'NO2', 5: 'PM10', 6001: 'PM2.5'}
 EEA_START = '2018-01-01'
 
@@ -492,7 +495,117 @@ def run_gtfs():
     store(d.sort_values(['feed_date', 'modo']).reset_index(drop=True), 'Roma', 3, 'roma_mobilita_gtfs_offerta_feriale')
 
 
-STEPS = {'eurostat': run_eurostat, 'osp': run_osp, 'lsp': run_lsp, 'eea': run_eea, 'rs': run_rs, 'istat': run_istat, 'lazio_aq': run_lazio_aq, 'gtfs': run_gtfs}
+# ---------------------------------------------------------------- Cascais municipal open data (dadosabertos.cascais.pt, weekly snapshot)
+CASCAIS_CK = 'https://dadosabertos.cascais.pt/api/3/action/package_show'
+CASCAIS_LAYERS = [('geocascais-ciclovia', 'ciclovias_km'), ('geocascais-estacaopartilhamicromobilidade', 'estacoes_micromobilidade'),
+                  ('geocascais-paragemautocarro', 'paragens_autocarro')]
+
+def _line_km(coords):
+    from math import radians, sin, cos, asin, sqrt
+    km = 0.0
+    for (x1, y1, *_), (x2, y2, *_) in zip(coords, coords[1:]):
+        a = sin(radians(y2 - y1) / 2) ** 2 + cos(radians(y1)) * cos(radians(y2)) * sin(radians(x2 - x1) / 2) ** 2
+        km += 2 * 6371.0088 * asin(sqrt(a))
+    return km
+
+def run_cascais_open():
+    """Cycle-lane length, shared micromobility stations and bus stops in Cascais. The GIS layers hold only the
+    current state, so one row per month is appended and the file grows into a time series."""
+    path = os.path.join(DATA, 'Cascais', KPI_DIR[15], 'cascais_dados_abertos_mobilidade_snapshot.csv')
+    month = date.today().strftime('%Y-%m')
+    old = pd.read_csv(path, dtype={'mes': str}) if os.path.exists(path) else None
+    row = {'mes': month}
+    for pkg, col in CASCAIS_LAYERS:
+        res = get(CASCAIS_CK, params={'id': pkg}).json()['result']
+        url = next(x['url'] for x in res['resources'] if x.get('format', '').lower() == 'geojson')
+        feats = get(url).json()['features']
+        if col.endswith('_km'):
+            tot = 0.0
+            for f in feats:
+                g = f.get('geometry') or {}
+                lines = g.get('coordinates', []) if g.get('type') == 'MultiLineString' else [g.get('coordinates', [])]
+                tot += sum(_line_km(l) for l in lines if l)
+            row[col] = round(tot, 2)
+        else:
+            row[col] = len(feats)
+    new = pd.DataFrame([row])
+    d = new if old is None else pd.concat([old[old['mes'] != month], new], ignore_index=True)
+    store(d.sort_values('mes').reset_index(drop=True), 'Cascais', 15, 'cascais_dados_abertos_mobilidade_snapshot')
+
+
+# ---------------------------------------------------------------- INE Portugal (Statistics Portugal) JSON API - Cascais pilot
+# INE refuses some cloud IP ranges; when it does, the job fails and the previous files are kept.
+INE = 'https://www.ine.pt/ine/json_indicador/pindica.jsp'
+# geography codes depend on the NUTS version of each INE table; the first set that returns data is used
+INE_GEO = [{'1A01105': 'Cascais', '1A0': 'Grande Lisboa', 'PT': 'Portugal'},            # NUTS 2024
+           {'1701105': 'Cascais', 'PT': 'Portugal'},                                    # NUTS 2013 (170 = AML, not used)
+           {'1105': 'Cascais', '1A0': 'Grande Lisboa', 'PT': 'Portugal'},               # Census tables
+           {'1711105': 'Cascais', '171': 'Grande Lisboa', 'PT': 'Portugal'}]            # NUTS 2002
+INE_FIRST_YEAR = 2005
+# (file, kpi, [varcd, ...] oldest table first - later tables win for overlapping years, {dim: code} filters)
+INE_JOBS = [
+    ('ine_acidentes_com_vitimas', 4, ['0002131', '0008639', '0012774'], {'dim_3': 'T', 'dim_4': 'T'}),
+    ('ine_vitimas_acidentes', 4, ['0002132', '0008640', '0012775'], {}),
+    ('ine_veiculos_novos_ligeiros_passageiros_1000hab', 1, ['0008464', '0013171'], {'dim_3': '11'}),
+    ('ine_populacao_residente', 1, ['0008273', '0012918'], {'dim_3': 'T', 'dim_4': 'T'}),
+    ('ine_consumo_combustivel_automovel_hab', 2, ['0008158', '0014459'], {}),
+    ('ine_pendular_transporte_individual_pct', 15, ['0009040', '0013346'], {}),
+    ('ine_pendular_transporte_publico_pct', 15, ['0009041', '0013347'], {}),
+    ('ine_pendular_a_pe_pct', 15, ['0009039', '0013345'], {}),
+]
+INE_COLS = ['area', 'ano', 'dim_3', 'dim_3_t', 'dim_4', 'dim_4_t', 'valor', 'varcd', 'geocod']
+
+def ine_year(varcd, year, geos):
+    r = get(INE, params={'op': '2', 'varcd': varcd, 'Dim1': f'S7A{year}', 'Dim2': ','.join(geos), 'lang': 'PT'})
+    if r.status_code != 200:
+        raise RuntimeError(f'INE {varcd} HTTP {r.status_code}')
+    js = r.json()
+    js = js[0] if isinstance(js, list) and js else js
+    return (js or {}).get('Dados') if isinstance(js, dict) else None
+
+def ine_table(varcd):
+    """All years x the first geography code set that this table accepts -> tidy rows."""
+    this_year = date.today().year
+    for geo in INE_GEO:
+        probe = next((y for y in (this_year - 1, this_year - 2, 2021, 2011) if ine_year(varcd, y, geo)), None)
+        if probe: break
+    else:
+        return []
+    rows = []
+    for y in range(INE_FIRST_YEAR, this_year + 1):
+        dados = ine_year(varcd, y, geo) or {}
+        for per, recs in dados.items():
+            for x in recs:
+                v = str(x.get('valor', '')).strip().replace(',', '.')
+                if x.get('geocod') not in geo or v == '': continue
+                try: v = float(v)
+                except ValueError: continue
+                rows.append({'area': geo[x['geocod']], 'ano': int(str(per)[:4]), 'dim_3': x.get('dim_3', ''), 'dim_3_t': x.get('dim_3_t', ''),
+                             'dim_4': x.get('dim_4', ''), 'dim_4_t': x.get('dim_4_t', ''), 'valor': v, 'varcd': varcd, 'geocod': x['geocod']})
+        time.sleep(0.3)
+    return rows
+
+def run_ine():
+    for name, kpi, varcds, flt in INE_JOBS:
+        def one(name=name, kpi=kpi, varcds=varcds, flt=flt):
+            parts = []
+            for rank, vc in enumerate(varcds):
+                t = pd.DataFrame(ine_table(vc), columns=INE_COLS)
+                for k, v in flt.items():
+                    # older tables may lack a dimension (e.g. 0002131 has no dim_4): treat a missing dim as the filtered total
+                    t = t[t[k].astype(str).isin([v, ''])].copy(); t[k] = v
+                t['_rank'] = rank
+                parts.append(t)
+            d = pd.concat(parts, ignore_index=True)
+            if d.empty: raise RuntimeError('no INE rows (blocked or codes changed)')
+            # later (newer NUTS) tables win where years overlap
+            d = d.sort_values('_rank').drop_duplicates(['area', 'ano', 'dim_3', 'dim_4'], keep='last').drop(columns='_rank')
+            d = d.astype({'ano': int}).sort_values(['area', 'dim_3', 'dim_4', 'ano']).reset_index(drop=True)
+            store(d, 'Cascais', kpi, name)
+        job(one, label=f'Cascais/{name}')
+
+
+STEPS = {'eurostat': run_eurostat, 'osp': run_osp, 'lsp': run_lsp, 'eea': run_eea, 'rs': run_rs, 'istat': run_istat, 'lazio_aq': run_lazio_aq, 'gtfs': run_gtfs, 'cascais_open': run_cascais_open, 'ine': run_ine}
 
 if __name__ == '__main__':
     only = os.environ.get('ONLY')  # e.g. ONLY=eurostat,osp

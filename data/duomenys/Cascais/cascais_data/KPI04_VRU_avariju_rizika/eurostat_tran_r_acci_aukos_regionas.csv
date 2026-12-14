@@ -1,0 +1,21 @@
+﻿freq,victim,victim_label,unit,unit_label,geo,geo_label,time,value,status
+A,INJ,Injured,NR,Number,PT1A,Grande Lisboa,2020,6000,
+A,INJ,Injured,NR,Number,PT1A,Grande Lisboa,2021,6739,
+A,INJ,Injured,NR,Number,PT1A,Grande Lisboa,2022,7431,
+A,INJ,Injured,NR,Number,PT1A,Grande Lisboa,2023,7877,
+A,INJ,Injured,NR,Number,PT1A,Grande Lisboa,2024,8293,p
+A,INJ,Injured,P_MHAB,Per million inhabitants,PT1A,Grande Lisboa,2020,2896,
+A,INJ,Injured,P_MHAB,Per million inhabitants,PT1A,Grande Lisboa,2021,3258,
+A,INJ,Injured,P_MHAB,Per million inhabitants,PT1A,Grande Lisboa,2022,3542,
+A,INJ,Injured,P_MHAB,Per million inhabitants,PT1A,Grande Lisboa,2023,3704,
+A,INJ,Injured,P_MHAB,Per million inhabitants,PT1A,Grande Lisboa,2024,3845,p
+A,KIL,Killed,NR,Number,PT1A,Grande Lisboa,2020,63,
+A,KIL,Killed,NR,Number,PT1A,Grande Lisboa,2021,66,
+A,KIL,Killed,NR,Number,PT1A,Grande Lisboa,2022,63,
+A,KIL,Killed,NR,Number,PT1A,Grande Lisboa,2023,45,
+A,KIL,Killed,NR,Number,PT1A,Grande Lisboa,2024,61,p
+A,KIL,Killed,P_MHAB,Per million inhabitants,PT1A,Grande Lisboa,2020,30,
+A,KIL,Killed,P_MHAB,Per million inhabitants,PT1A,Grande Lisboa,2021,32,
+A,KIL,Killed,P_MHAB,Per million inhabitants,PT1A,Grande Lisboa,2022,30,
+A,KIL,Killed,P_MHAB,Per million inhabitants,PT1A,Grande Lisboa,2023,21,
+A,KIL,Killed,P_MHAB,Per million inhabitants,PT1A,Grande Lisboa,2024,28,p

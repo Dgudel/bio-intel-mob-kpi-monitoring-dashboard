@@ -6,7 +6,7 @@ D = sys.argv[1]  # data root containing Vilnius/, Ryga/, Roma/, ES_palyginimas/
 OUT = sys.argv[2]
 ALT = sys.argv[3] if len(sys.argv) > 3 else None  # optional fallback root for files missing in D
 
-V = os.path.join(D, 'Vilnius'); R = os.path.join(D, 'Ryga'); RM = os.path.join(D, 'Roma'); E = os.path.join(D, 'ES_palyginimas')
+V = os.path.join(D, 'Vilnius'); R = os.path.join(D, 'Ryga'); RM = os.path.join(D, 'Roma'); CA = os.path.join(D, 'Cascais'); E = os.path.join(D, 'ES_palyginimas')
 _orig_read = pd.read_csv
 def _read(path, *a, **k):
     if isinstance(path, str) and not os.path.exists(path) and ALT:
@@ -32,6 +32,9 @@ ENT = {
     'romering': dict(name='Metropolitan City of Rome excl. Roma Capitale (120 peri-urban municipalities)', short='Rome metro ring (peri-urban)', level='Municipalities (aggregated)', city='Rome'),
     'lazio': dict(name='Lazio region (ITI4)', short='Lazio (NUTS 2)', level='Region (NUTS 2)', city='Rome'),
     'it':   dict(name='Italy', short='Italy', level='National', city='Rome'),
+    'cascais': dict(name='Cascais Municipality (pilot area)', short='Cascais', level='Municipality (LAU)', city='Cascais'),
+    'grlisboa': dict(name='Grande Lisboa (PT1A)', short='Grande Lisboa (NUTS 2)', level='Region (NUTS 2)', city='Cascais'),
+    'pt':   dict(name='Portugal', short='Portugal', level='National', city='Cascais'),
     'eu':   dict(name='EU-27', short='EU-27', level='EU benchmark', city='EU'),
 }
 
@@ -87,6 +90,19 @@ def chart(kpi, cid, title, unit, series, desc='', direction=None, headline=False
     charts.setdefault(kpi, []).append(dict(id=cid, title=title, unit=unit, series=[s for s in series if s['data']],
                                            desc=desc, direction=direction, headline=headline, kind=kind))
 
+
+# -------- Cascais: INE Portugal municipal series (fetched by scripts/fetch_data.py step "ine")
+SRC_INE = 'INE Portugal (www.ine.pt)'
+AREA_ENT = {'Cascais': 'cascais', 'Grande Lisboa': 'grlisboa', 'Portugal': 'pt'}
+def ine(kpi_dir, fname, area='Cascais', text=None, code=None, minyear=2005):
+    d = rdo(CA, kpi_dir, fname)
+    if d is None: return []
+    d = d[(d.area == area) & (d.ano >= minyear)]
+    if text is not None: d = d[d.dim_3_t.astype(str).str.lower().str.strip() == text]
+    if code is not None: d = d[d.dim_3.astype(str) == code]
+    d = d.groupby('ano').valor.first().sort_index()
+    return [[int(a), round(float(b), 4)] for a, b in d.items()]
+
 # ================= KPI 1 – private car dependency
 f = os.path.join(V, 'KPI01_Priklausomybe_nuo_automobilio', 'osp_S5R086_M7030305_2.csv')
 o = osp(f, minyear=2014)
@@ -130,35 +146,42 @@ chart(1, 'k1_motor', 'Passenger cars per 1,000 inhabitants', 'cars / 1,000 inh.'
     ser('rome', istat_ue(*UE12, 'CPASCAR1000', 2014) or rome_ua('TT1057I', 2014), source=SRC['istat'] + ' Urban environment (DCCV_URBANENV_12)'),
     ser('lazio', [p for p in lazio_cars('P_THAB') if p[0] >= 2014], source=SRC['eurostat'] + ' tran_r_vehst'),
     ser('it', [p for p in itc if p[0] >= 2014], source=SRC['eurostat'] + ' road_eqs_carhab'),
+    ser('pt', [p for p in es(os.path.join(CA, 'KPI01_Priklausomybe_nuo_automobilio', 'eurostat_road_eqs_carhab_automobiliai_1000_gyv.csv'), {'PT': 'pt'})['pt'] if p[0] >= 2014], source=SRC['eurostat'] + ' road_eqs_carhab'),
     ser('eu', yr(eu), source=SRC['eurostat'] + ' road_eqs_carhab'),
 ], desc='Motorisation rate - the most granular public proxy of car dependency. Lithuanian series start in 2014 (register methodology break 2013/2014). Rome: city (Urban Audit) and Lazio region (NUTS 2).', direction='down', headline=True)
 
 ps = {}
-for c, p, g in [('Vilnius', V, {'LT': 'lt'}), ('Ryga', R, {'LV': 'lv'}), ('Roma', RM, {'IT': 'it'}), ('EU', E, {'EU27_2020': 'eu'})]:
+for c, p, g in [('Vilnius', V, {'LT': 'lt'}), ('Ryga', R, {'LV': 'lv'}), ('Roma', RM, {'IT': 'it'}), ('Cascais', CA, {'PT': 'pt'}), ('EU', E, {'EU27_2020': 'eu'})]:
     ps.update(es(os.path.join(p, 'KPI01_Priklausomybe_nuo_automobilio', 'eurostat_tran_hv_psmod_modalinis_pasiskirstymas.csv'), g, vehicle='CAR'))
 chart(1, 'k1_modal', 'Passenger cars - share of inland passenger-km', '% of passenger-km', [
     ser('lt', ps['lt'], source=SRC['eurostat'] + ' tran_hv_psmod'),
     ser('lv', ps['lv'], source=SRC['eurostat'] + ' tran_hv_psmod'),
     ser('it', ps['it'], source=SRC['eurostat'] + ' tran_hv_psmod'),
+    ser('pt', ps['pt'], source=SRC['eurostat'] + ' tran_hv_psmod'),
     ser('eu', ps['eu'], source=SRC['eurostat'] + ' tran_hv_psmod'),
 ], desc='GA baseline for this KPI is the national private-car modal share (Lithuania 91.7 %, Latvia 83.7 %). National level only: excludes walking, cycling and urban PT.', direction='down')
 
+NC = ('KPI01_Priklausomybe_nuo_automobilio', 'ine_veiculos_novos_ligeiros_passageiros_1000hab.csv')
+chart(1, 'k1_cascais_newcars', 'New passenger cars registered per 1,000 inhabitants', 'cars / 1,000 inh. / year', [
+    ser(AREA_ENT[a_], ine(*NC, area=a_), source=SRC_INE + ' 0008464 / 0013171') for a_ in ['Cascais', 'Grande Lisboa', 'Portugal']
+], desc='Registrations of new light passenger vehicles by owner residence (INE / IMT). Flow indicator of car acquisition - INE does not publish the total car fleet by municipality.', direction='down', headline=True)
+
 # ================= KPI 2 – mobility CO2 / GHG
 gge = {}
-for p, g in [(V, {'LT': 'lt'}), (R, {'LV': 'lv'}), (RM, {'IT': 'it'}), (E, {'EU27_2020': 'eu'})]:
+for p, g in [(V, {'LT': 'lt'}), (R, {'LV': 'lv'}), (RM, {'IT': 'it'}), (CA, {'PT': 'pt'}), (E, {'EU27_2020': 'eu'})]:
     gge.update(es(os.path.join(p, 'KPI02_Mobilumo_CO2_SESD', 'eurostat_env_air_gge_transporto_SESD.csv'), g, src_crf='CRF1A3B'))
 def index(pts, base):
     b = dict(pts).get(base)
     return [[t, round(v / b * 100, 2)] for t, v in pts] if b else []
 chart(2, 'k2_road_idx', 'GHG emissions from road transport (index 2015 = 100)', 'index, 2015 = 100', [
-    ser(k, index([p for p in gge[k] if p[0] >= 2005], 2015), source=SRC['eurostat'] + ' env_air_gge (CRF 1.A.3.b)') for k in ['lt', 'lv', 'it', 'eu']
+    ser(k, index([p for p in gge[k] if p[0] >= 2005], 2015), source=SRC['eurostat'] + ' env_air_gge (CRF 1.A.3.b)') for k in ['lt', 'lv', 'it', 'pt', 'eu']
 ], desc='Indexed so that countries of very different size share one axis. Absolute values (Mt CO2e) shown in the table view.', direction='down', headline=True)
 chart(2, 'k2_road_abs', 'GHG emissions from road transport', 'Mt CO2e', [
     ser(k, [p for p in gge[k] if p[0] >= 2005], source=SRC['eurostat'] + ' env_air_gge (CRF 1.A.3.b)') for k in ['lt', 'lv']
 ], desc='Fuel combustion in road transport, national inventory.', direction='down')
 # transport share of total
 share = {}
-for p, g, ent in [(V, 'LT', 'lt'), (R, 'LV', 'lv'), (RM, 'IT', 'it')]:
+for p, g, ent in [(V, 'LT', 'lt'), (R, 'LV', 'lv'), (RM, 'IT', 'it'), (CA, 'PT', 'pt')]:
     if rdo(p, 'KPI02_Mobilumo_CO2_SESD', 'eurostat_sdg_13_10_SESD_bendros.csv') is None: share[ent] = []; continue
     tr = rd(p, 'KPI02_Mobilumo_CO2_SESD', 'eurostat_env_air_gge_transporto_SESD.csv'); tr = tr[(tr.src_crf == 'CRF1A3')].set_index('time').value
     tot = rd(p, 'KPI02_Mobilumo_CO2_SESD', 'eurostat_sdg_13_10_SESD_bendros.csv'); tot = tot[(tot.src_crf == 'TOTX4_MEMO') & (tot.unit == 'MTCO2E')].set_index('time').value
@@ -168,6 +191,7 @@ chart(2, 'k2_share', 'Transport share of total national GHG emissions', '% of to
     ser('lt', share['lt'], source=SRC['eurostat'] + ' env_air_gge + sdg_13_10'),
     ser('lv', share['lv'], source=SRC['eurostat'] + ' env_air_gge + sdg_13_10'),
     ser('it', share['it'], source=SRC['eurostat'] + ' env_air_gge + sdg_13_10'),
+    ser('pt', share['pt'], source=SRC['eurostat'] + ' env_air_gge + sdg_13_10'),
 ], desc='Matches the GA baseline wording ("transport share of national GHGs ~25 %").', direction='down')
 
 # ================= KPI 3 – multimodal transport efficiency
@@ -237,7 +261,7 @@ chart(4, 'k4_lt_vru', 'Vulnerable road users killed - Lithuania', 'persons / yea
     ser('lt', vru(3, 'zuvusieji'), label='Cyclists killed - Lithuania', source=SRC['osp'] + ' S5R034 (M7030332)'),
 ], desc='National VRU fatalities by road-user type.', direction='down', kind='byorder')
 ped = {}
-for p, g in [(V, {'LT': 'lt'}), (R, {'LV': 'lv'}), (RM, {'IT': 'it'})]:
+for p, g in [(V, {'LT': 'lt'}), (R, {'LV': 'lv'}), (RM, {'IT': 'it'}), (CA, {'PT': 'pt'})]:
     d = rdo(p, 'KPI04_VRU_avariju_rizika', 'eurostat_tran_sf_roadus_zuve_pagal_eismo_dalyvi.csv')
     if d is None: ped.update({e: [] for e in g.values()}); continue
     d = d[(d.sex == 'T') & (d.age == 'TOTAL') & (d.unit == 'P_MHAB') & (d.pers_cat == 'TOTAL')]
@@ -251,6 +275,8 @@ chart(4, 'k4_permil', 'Road deaths per million inhabitants', 'deaths / million i
     ser('lv', [p for p in ped['lv'] if p[0] >= 2010], source=SRC['eurostat'] + ' tran_sf_roadus'),
     ser('lazio', [p for p in lazio_acc('KIL', 'P_MHAB') if p[0] >= 2010], source=SRC['eurostat'] + ' tran_r_acci'),
     ser('it', [p for p in ped['it'] if p[0] >= 2010], source=SRC['eurostat'] + ' tran_sf_roadus'),
+    ser('grlisboa', [p for p in (lambda a: [] if a is None else yr(a[(a.victim == 'KIL') & (a.unit == 'P_MHAB') & (a.geo == 'PT1A')].sort_values('time')))(rdo(CA, 'KPI04_VRU_avariju_rizika', 'eurostat_tran_r_acci_aukos_regionas.csv'))], source=SRC['eurostat'] + ' tran_r_acci'),
+    ser('pt', [p for p in ped['pt'] if p[0] >= 2010], source=SRC['eurostat'] + ' tran_sf_roadus'),
     ser('eu', [p for p in ped['eu'] if p[0] >= 2010], source=SRC['eurostat'] + ' tran_sf_roadus'),
 ], desc='GA baseline reference ("deaths per million": Lithuania 45-65, Latvia 59). Rome: Lazio region (NUTS 2) and Italy.', direction='down')
 pd_ = {}
@@ -279,17 +305,25 @@ chart(4, 'k4_rome', 'Road casualties - Roma Capitale', 'persons / year', [
     ser('rome', ra_['rome'], label='Injury accidents - Rome city', source=SRC['istat'] + ' DCIS_INCIDMORFER_COM'),
 ], desc='ISTAT road-accident statistics for the municipality of Rome (latest year 2025).', direction='down', kind='byorder')
 
+VA = ('KPI04_VRU_avariju_rizika', 'ine_vitimas_acidentes.csv')
+chart(4, 'k4_cascais', 'Road casualties in Cascais Municipality', 'persons / year', [
+    ser('cascais', ine(*VA, text='feridos ligeiros', minyear=2007), label='Lightly injured - Cascais', source=SRC_INE + ' (ANSR) 0008640 / 0012775'),
+    ser('cascais', ine(*VA, text='feridos graves', minyear=2007), label='Seriously injured - Cascais', source=SRC_INE + ' (ANSR)'),
+    ser('cascais', ine(*VA, text='mortos', minyear=2007), label='Killed - Cascais', source=SRC_INE + ' (ANSR)'),
+    ser('cascais', ine('KPI04_VRU_avariju_rizika', 'ine_acidentes_com_vitimas.csv', minyear=2007), label='Accidents with victims - Cascais', source=SRC_INE + ' (ANSR) 0008639 / 0012774'),
+], desc='Pilot-municipality level, all road users (ANSR data published by INE; killed = deaths within 30 days). VRU split is not published at municipal level.', direction='down', headline=True, kind='byorder')
+
 # ================= KPI 6 – last-mile logistics emissions
 ldt = {}
-for p, g in [(V, {'LT': 'lt'}), (R, {'LV': 'lv'}), (RM, {'IT': 'it'}), (E, {'EU27_2020': 'eu'})]:
+for p, g in [(V, {'LT': 'lt'}), (R, {'LV': 'lv'}), (RM, {'IT': 'it'}), (CA, {'PT': 'pt'}), (E, {'EU27_2020': 'eu'})]:
     ldt.update(es(os.path.join(p, 'KPI02_Mobilumo_CO2_SESD', 'eurostat_env_air_gge_transporto_SESD.csv'), g, src_crf='CRF1A3B2'))
 chart(6, 'k6_ldt', 'GHG from light-duty trucks (vans) - index 2015 = 100', 'index, 2015 = 100', [
-    ser(k, index([p for p in ldt[k] if p[0] >= 2005], 2015), source=SRC['eurostat'] + ' env_air_gge (CRF 1.A.3.b.ii)') for k in ['lt', 'lv', 'it', 'eu']
+    ser(k, index([p for p in ldt[k] if p[0] >= 2005], 2015), source=SRC['eurostat'] + ' env_air_gge (CRF 1.A.3.b.ii)') for k in ['lt', 'lv', 'it', 'pt', 'eu']
 ], desc='Light-duty vehicles do most urban last-mile deliveries; this is the closest public emissions proxy. National level only.', direction='down', headline=True)
 fr = {}
-for p, g in [(V, {'LT': 'lt'}), (R, {'LV': 'lv'}), (RM, {'IT': 'it'}), (E, {'EU27_2020': 'eu'})]:
+for p, g in [(V, {'LT': 'lt'}), (R, {'LV': 'lv'}), (RM, {'IT': 'it'}), (CA, {'PT': 'pt'}), (E, {'EU27_2020': 'eu'})]:
     fr.update(es(os.path.join(p, 'KPI06_Paskutines_mylios_emisijos', 'eurostat_tran_hv_frmod_kroviniu_modalinis.csv'), g, tra_mode='ROAD'))
-chart(6, 'k6_road', 'Road share of inland freight (tonne-km)', '% of tonne-km', [ser(k, fr[k], source=SRC['eurostat'] + ' tran_hv_frmod') for k in ['lt', 'lv', 'it', 'eu']],
+chart(6, 'k6_road', 'Road share of inland freight (tonne-km)', '% of tonne-km', [ser(k, fr[k], source=SRC['eurostat'] + ' tran_hv_frmod') for k in ['lt', 'lv', 'it', 'pt', 'eu']],
       desc='Context indicator for freight modal structure.', direction='down')
 charts.setdefault(8, []).append(dict(charts[6][-1], id='k8_road', desc='Context only - logistics efficiency (delays, cost per delivery) must come from logistics operators in the pilot.', headline=True))
 
@@ -322,8 +356,14 @@ chart(12, 'k12_cars_lt', 'GHG from passenger cars (national) - index 2015 = 100'
     ser(k, index([p for p in v if p[0] >= 2005], 2015), source=SRC['eurostat'] + ' env_air_gge (CRF 1.A.3.b.i)') for k, v in
     {**es(os.path.join(V, 'KPI02_Mobilumo_CO2_SESD', 'eurostat_env_air_gge_transporto_SESD.csv'), {'LT': 'lt'}, src_crf='CRF1A3B1'),
      **es(os.path.join(R, 'KPI02_Mobilumo_CO2_SESD', 'eurostat_env_air_gge_transporto_SESD.csv'), {'LV': 'lv'}, src_crf='CRF1A3B1'),
-     **es(os.path.join(RM, 'KPI02_Mobilumo_CO2_SESD', 'eurostat_env_air_gge_transporto_SESD.csv'), {'IT': 'it'}, src_crf='CRF1A3B1')}.items()
+     **es(os.path.join(RM, 'KPI02_Mobilumo_CO2_SESD', 'eurostat_env_air_gge_transporto_SESD.csv'), {'IT': 'it'}, src_crf='CRF1A3B1'),
+     **es(os.path.join(CA, 'KPI02_Mobilumo_CO2_SESD', 'eurostat_env_air_gge_transporto_SESD.csv'), {'PT': 'pt'}, src_crf='CRF1A3B1')}.items()
 ], desc='National car-emission trend; a pilot-area value requires the emissions model (traffic counts x fleet mix x emission factors).', direction='down')
+
+FU = ('KPI02_Mobilumo_CO2_SESD', 'ine_consumo_combustivel_automovel_hab.csv')
+chart(12, 'k12_cascais_fuel', 'Road fuel consumption per inhabitant', 'toe / inhabitant', [
+    ser(AREA_ENT[a_], ine(*FU, area=a_), source=SRC_INE + ' 0008158 / 0014459') for a_ in ['Cascais', 'Grande Lisboa', 'Portugal']
+], desc='Fuel sold for road vehicles per resident (tonnes of oil equivalent) - the closest municipal activity proxy for transport CO2 in the Cascais pilot area.', direction='down', headline=True)
 
 # ================= KPI 13 – air quality
 def eea(path, names=None):
@@ -380,9 +420,9 @@ if aqm is not None:
 
 # ================= KPI 14 – noise
 nz = {}
-for p, g in [(V, {'LT': 'lt'}), (R, {'LV': 'lv'}), (RM, {'IT': 'it'}), (E, {'EU27_2020': 'eu'})]:
+for p, g in [(V, {'LT': 'lt'}), (R, {'LV': 'lv'}), (RM, {'IT': 'it'}), (CA, {'PT': 'pt'}), (E, {'EU27_2020': 'eu'})]:
     nz.update(es(os.path.join(p, 'KPI14_Triuksmas', 'eurostat_sdg_11_20_triuksmo_poveikis.csv'), g, rskpovth='TOTAL'))
-chart(14, 'k14_noise', 'Population reporting noise from neighbours or the street', '% of population', [ser(k, nz[k], source=SRC['eurostat'] + ' sdg_11_20 (EU-SILC)') for k in ['lt', 'lv', 'it', 'eu']],
+chart(14, 'k14_noise', 'Population reporting noise from neighbours or the street', '% of population', [ser(k, nz[k], source=SRC['eurostat'] + ' sdg_11_20 (EU-SILC)') for k in ['lt', 'lv', 'it', 'pt', 'eu']],
       desc='Survey-based national indicator (EU-SILC). Riga strategic noise maps (2018, 2021; Lden/Lnight GIS layers) are stored in Ryga/_zaliavos for a spatial baseline around the hubs.', direction='down', headline=True)
 
 # ================= KPI 15 – sustainable modes
@@ -399,21 +439,32 @@ chart(15, 'k15_pas', 'Passengers on regular bus routes', 'thousand passengers / 
 chart(15, 'k15_rs', 'Riga municipal PT boardings - 12-month rolling total', 'million validations / 12 months', [
     ser('riga', (lambda s: [[k, round(float(v), 2)] for k, v in s.items() if pd.notna(v)])(m.rolling(12).sum()), label='Riga city (Rīgas satiksme network)', freq='M', source=SRC['rs']),
 ], desc='Rolling sum removes seasonality - best line for judging trend changes after hub openings.', direction='up')
+cso = rdo(CA, 'KPI15_Tvarios_keliones', 'cascais_dados_abertos_mobilidade_snapshot.csv')
+if cso is not None:
+    chart(15, 'k15_cascais', 'Cycle lanes and shared micromobility stations - Cascais', 'km / stations', [
+        ser('cascais', [[m_, float(v)] for m_, v in zip(cso.mes, cso.ciclovias_km)], label='Cycle lanes (km) - Cascais', freq='M', source='Cascais open data (dadosabertos.cascais.pt) geocascais-ciclovia'),
+        ser('cascais', [[m_, float(v)] for m_, v in zip(cso.mes, cso.estacoes_micromobilidade)], label='Shared micromobility stations - Cascais', freq='M', source='Cascais open data geocascais-estacaopartilhamicromobilidade'),
+    ], desc='Monthly snapshot of the municipal GIS layers (length computed from the cycle-lane geometry); the series starts in December 2026.', direction='up', kind='byorder', headline=True)
+chart(15, 'k15_cascais_modal', 'Commuting mode shares - Cascais (Census)', '% of home-work/school trips', [
+    ser('cascais', ine('KPI15_Tvarios_keliones', f, minyear=2001), label=lbl, source=SRC_INE + ' Census 2011 / 2021')
+    for f, lbl in [('ine_pendular_transporte_individual_pct.csv', 'Car / motorcycle - Cascais'), ('ine_pendular_transporte_publico_pct.csv', 'Public transport - Cascais'), ('ine_pendular_a_pe_pct.csv', 'Walking - Cascais')]
+] + [ser('pt', ine('KPI15_Tvarios_keliones', 'ine_pendular_transporte_individual_pct.csv', area='Portugal', minyear=2001), label='Car / motorcycle - Portugal', source=SRC_INE + ' Census 2011 / 2021')],
+    desc='Census commuting modal split (2011, 2021) - the GA private-car modal share baseline at pilot-municipality level. INE does not publish the cycling share by municipality.', direction=None, kind='byorder')
 chart(15, 'k15_rome_share', 'Shared mobility fleet - Rome', 'vehicles / 10,000 inhabitants', [
     ser('rome', istat_ue(*UE11, 'CARSHA10000'), label='Car sharing vehicles - Rome', source=SRC['istat'] + ' DCCV_URBANENV_11'),
     ser('rome', istat_ue(*UE11, 'BIKSH10000'), label='Shared bicycles - Rome', source=SRC['istat'] + ' DCCV_URBANENV_11'),
     ser('rome', istat_ue(*UE11, 'SCOOTSH10000'), label='Shared e-scooters - Rome', source=SRC['istat'] + ' DCCV_URBANENV_11'),
 ], desc='Supply of shared micro-mobility and car sharing - enablers of multimodal and sustainable trips.', direction='up', kind='byorder')
 pt = {}
-for p, g in [(V, {'LT': 'lt'}), (R, {'LV': 'lv'}), (RM, {'IT': 'it'}), (E, {'EU27_2020': 'eu'})]:
+for p, g in [(V, {'LT': 'lt'}), (R, {'LV': 'lv'}), (RM, {'IT': 'it'}), (CA, {'PT': 'pt'}), (E, {'EU27_2020': 'eu'})]:
     pt.update(es(os.path.join(p, 'KPI01_Priklausomybe_nuo_automobilio', 'eurostat_tran_hv_psmod_modalinis_pasiskirstymas.csv'), g, vehicle='TRN_BUS_TOT_AVD'))
-chart(15, 'k15_modal', 'Bus, coach and train - share of inland passenger-km', '% of passenger-km', [ser(k, pt[k], source=SRC['eurostat'] + ' tran_hv_psmod') for k in ['lt', 'lv', 'it', 'eu']], direction='up')
+chart(15, 'k15_modal', 'Bus, coach and train - share of inland passenger-km', '% of passenger-km', [ser(k, pt[k], source=SRC['eurostat'] + ' tran_hv_psmod') for k in ['lt', 'lv', 'it', 'pt', 'eu']], direction='up')
 
 # ================= KPI 16 – health
 pm = {}
-for p, g in [(V, {'LT': 'lt'}), (R, {'LV': 'lv'}), (RM, {'IT': 'it'}), (E, {'EU27_2020': 'eu'})]:
+for p, g in [(V, {'LT': 'lt'}), (R, {'LV': 'lv'}), (RM, {'IT': 'it'}), (CA, {'PT': 'pt'}), (E, {'EU27_2020': 'eu'})]:
     pm.update(es(os.path.join(p, 'KPI13_Oro_kokybe', 'eurostat_sdg_11_52_KD2_5_priesmirtines_mirtys.csv'), g, unit='RT'))
-chart(16, 'k16_pm', 'Premature deaths attributable to PM2.5 exposure', 'deaths / 100,000 inh.', [ser(k, pm[k], source=SRC['eurostat'] + ' sdg_11_52 (EEA)') for k in ['lt', 'lv', 'it', 'eu']],
+chart(16, 'k16_pm', 'Premature deaths attributable to PM2.5 exposure', 'deaths / 100,000 inh.', [ser(k, pm[k], source=SRC['eurostat'] + ' sdg_11_52 (EEA)') for k in ['lt', 'lv', 'it', 'pt', 'eu']],
       desc='EEA health-impact estimate, all sources of PM2.5 (not transport only). National level.', direction='down', headline=True)
 hl = {}
 for p, g in [(V, {'LT': 'lt'}), (R, {'LV': 'lv'})]:
@@ -465,7 +516,7 @@ for n, name, tgt, tgt_txt, dim, ref, base, primary, status in K:
     if not ch: status = 'pending'
     elif status != 'pending':
         ents = {x['entity'] for c in ch for x in c['series']}
-        status = 'partial' if ents & {'vrd', 'pieriga', 'romering'} else 'proxy'  # partial = series at pilot-municipality level exist
+        status = 'partial' if ents & {'vrd', 'pieriga', 'romering', 'cascais'} else 'proxy'  # partial = series at pilot-municipality level exist
     kpis.append(dict(id=n, name=name, target=tgt, target_text=tgt_txt, dimension=dim, ga_ref=ref, ga_baseline=base,
                      primary_data=primary, status=status, charts=ch))
 
